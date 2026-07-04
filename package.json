@@ -17,22 +17,23 @@
     "depc:report": "depcruise . -I '^src|^app'",
     "deploy": "bun biome:ci && bun run build && bunx gh-pages -d ./out/vislly -b gh-pages -t -m \"Deploy: $(date)\"",
     "dev": "next dev --turbopack",
+    "install": "bun biome:migrate",
     "o:r": "bun outdated -r",
     "serve": "time bun run build && serve ./out",
     "start": "next start",
     "u:i": "bun update -i"
   },
   "dependencies": {
-    "next": "16.2.9",
+    "next": "16.2.10",
     "react": "19.2.7",
     "react-dom": "19.2.7"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.5.1",
-    "@types/node": "26.0.1",
+    "@biomejs/biome": "2.5.2",
+    "@types/node": "26.1.0",
     "@types/react": "19.2.17",
     "@types/react-dom": "19.2.3",
-    "@typescript/native-preview": "7.0.0-dev.20260626.1",
+    "@typescript/native-preview": "7.0.0-dev.20260703.1",
     "babel-plugin-react-compiler": "1.0.0",
     "dependency-cruiser": "18.0.0",
     "serve": "14.2.6",
