@@ -17,6 +17,5 @@
     "source.organizeImports.biome": "explicit"
   },
   "editor.defaultFormatter": "biomejs.biome",
-  "editor.formatOnSave": true,
-  "js/ts.experimental.useTsgo": true
+  "editor.formatOnSave": true
 }

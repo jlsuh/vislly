@@ -7,7 +7,7 @@
     "biome:ci": "biome ci .",
     "biome:format": "biome check --write --unsafe .",
     "biome:migrate": "biome migrate --write",
-    "build": "bun clean && tsgo && bun depc:report && next build --turbopack",
+    "build": "bun clean && tsc && bun depc:report && next build --turbopack",
     "clean": "rm -rf ./out/ ./.next/",
     "depc:ci": "bun depc:report && bun depc:metrics && bun depc:gen",
     "depc:gen": "depcruise . -I '^src|^app' -T dot | dot -T svg | depcruise-wrap-stream-in-html > ./dependency-graph.html",
@@ -24,20 +24,19 @@
     "u:i": "bun update -i"
   },
   "dependencies": {
-    "next": "16.2.10",
+    "next": "16.3.0-canary.83",
     "react": "19.2.7",
     "react-dom": "19.2.7"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.5.2",
-    "@types/node": "26.1.0",
+    "@biomejs/biome": "2.5.3",
+    "@types/node": "26.1.1",
     "@types/react": "19.2.17",
     "@types/react-dom": "19.2.3",
-    "@typescript/native-preview": "7.0.0-dev.20260703.1",
     "babel-plugin-react-compiler": "1.0.0",
     "dependency-cruiser": "18.0.0",
     "serve": "14.2.6",
-    "type-fest": "5.7.0",
-    "typescript": "6.0.3"
+    "type-fest": "5.8.0",
+    "typescript": "7.0.2"
   }
 }

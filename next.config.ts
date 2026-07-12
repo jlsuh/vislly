@@ -13,6 +13,9 @@ const nextConfig: NextConfig = {
       year: 'numeric',
     }),
   },
+  experimental: {
+    useTypeScriptCli: true,
+  },
   images: {
     unoptimized: true,
   },
