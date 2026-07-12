@@ -1,5 +1,10 @@
 1:"$Sreact.fragment"
-2:I[97367,["/vislly/_next/static/chunks/2ryihqx-7p1c7.js","/vislly/_next/static/chunks/14mrh2-p_w84d.js"],"OutletBoundary"]
+2:I[97367,["/vislly/_next/static/chunks/2oxwwffje_aqn.js"],"OutletBoundary"]
 3:"$Sreact.suspense"
-0:{"rsc":["$","$1","c",{"children":[["$","section",null,{"children":[["$","h1",null,{"children":"Not Found"}],["$","q",null,{"children":"The journey in search of what is missing sometimes leads us to ourselves."}]]}],null,["$","$L2",null,{"children":["$","$3",null,{"name":"Next.MetadataOutlet","children":"$@4"}]}]]}],"isPartial":false,"staleTime":300,"varyParams":null,"buildId":"9nIpH1LQkoyWahqL6vQAM"}
+5:I[97367,["/vislly/_next/static/chunks/2oxwwffje_aqn.js"],"ViewportBoundary"]
+6:I[97367,["/vislly/_next/static/chunks/2oxwwffje_aqn.js"],"MetadataBoundary"]
+7:I[27201,["/vislly/_next/static/chunks/2oxwwffje_aqn.js"],"IconMark"]
+8:I[39756,["/vislly/_next/static/chunks/2oxwwffje_aqn.js"],"default"]
+9:I[37457,["/vislly/_next/static/chunks/2oxwwffje_aqn.js"],"default"]
+0:{"buildId":"fC9wWgBq6RaK2i-1NzFv6","data":[{"rsc":["$","$1","c",{"children":[["$","section",null,{"children":[["$","h1",null,{"children":"Not Found"}],["$","q",null,{"children":"The journey in search of what is missing sometimes leads us to ourselves."}]]}],null,["$","$L2",null,{"children":["$","$3",null,{"name":"Next.MetadataOutlet","children":"$@4"}]}]]}],"isPartial":false,"staleTime":300,"varyParams":null},{"rsc":["$","$1","h",{"children":[["$","meta",null,{"name":"robots","content":"noindex"}],["$","$L5",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}]]}],["$","div",null,{"hidden":true,"children":["$","$L6",null,{"children":["$","$3",null,{"name":"Next.Metadata","children":[["$","title","0",{"children":"Vislly"}],["$","link","1",{"rel":"icon","href":"/vislly/favicon-dark.svg","media":"(prefers-color-scheme: dark)"}],["$","link","2",{"rel":"icon","href":"/vislly/favicon-light.svg","media":"(prefers-color-scheme: light)"}],["$","$L7","3",{}]]}]}]}],null]}],"isPartial":false,"staleTime":300,"varyParams":null},{"rsc":["$","$1","c",{"children":[null,["$","$L8",null,{"parallelRouterKey":"children","template":["$","$L9",null,{}]}]]}],"isPartial":false,"staleTime":300,"varyParams":null}],"isUpgradeableISRFallback":false}
 4:null
