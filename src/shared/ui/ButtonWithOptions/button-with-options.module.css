@@ -50,19 +50,19 @@
     background-color 150ms ease,
     transform 100ms ease,
     box-shadow 100ms ease;
-  &:hover:not(:disabled) {
-    background-color: var(--btn-bg-hover);
-  }
-  &:active:not(:disabled) {
-    box-shadow: inset 0 3px 6px rgba(0, 0, 0, 0.2);
-    transform: scale(0.98);
-  }
   &:disabled {
     color: var(--btn-fg);
     opacity: 1;
     pointer-events: none;
     transform: none;
     -webkit-text-fill-color: var(--btn-fg);
+  }
+  &:hover:not(:disabled) {
+    background-color: var(--btn-bg-hover);
+  }
+  &:active:not(:disabled) {
+    box-shadow: inset 0 3px 6px rgba(0, 0, 0, 0.2);
+    transform: scale(0.98);
   }
 }
 
@@ -80,16 +80,16 @@
     background-color 150ms ease,
     transform 100ms ease,
     box-shadow 100ms ease;
+  &:has(:disabled) {
+    pointer-events: none;
+    transform: none;
+  }
   &:hover:not(:has(:disabled)) {
     background-color: var(--btn-bg-hover);
   }
   &:active:not(:has(:disabled)) {
     box-shadow: inset 0 3px 6px rgba(0, 0, 0, 0.2);
     transform: scale(0.98);
-  }
-  &:has(:disabled) {
-    pointer-events: none;
-    transform: none;
   }
   &::after {
     background-color: var(--btn-fg);

@@ -78,33 +78,6 @@
   position: absolute;
 }
 
-.inputWrapper {
-  border-radius: var(--space-2);
-  position: relative;
-  width: 100%;
-  &:has(.input:disabled) {
-    color: var(--color-on-surface-variant);
-  }
-  &:has(.input:disabled) .fieldset {
-    border-color: var(--color-surface-variant);
-  }
-  &.error {
-    & .label {
-      color: var(--color-error);
-    }
-    & .fieldset {
-      border-color: var(--color-error);
-    }
-    & ~ .footer .characterCount {
-      color: var(--color-error);
-    }
-    & .input:focus ~ .fieldset {
-      border-color: var(--color-error);
-      border-width: var(--space-0-5);
-    }
-  }
-}
-
 .input {
   appearance: none;
   background-color: transparent;
@@ -124,6 +97,35 @@
   &:focus ~ .fieldset {
     border-color: var(--color-primary);
     border-width: var(--space-0-5);
+  }
+}
+
+.inputWrapper {
+  border-radius: var(--space-2);
+  position: relative;
+  width: 100%;
+  &:has(.input:disabled) {
+    color: var(--color-on-surface-variant);
+  }
+  &.error {
+    & .label {
+      color: var(--color-error);
+    }
+    & .fieldset {
+      border-color: var(--color-error);
+    }
+    & ~ .footer .characterCount {
+      color: var(--color-error);
+    }
+  }
+  &:has(.input:disabled) .fieldset {
+    border-color: var(--color-surface-variant);
+  }
+  &.error {
+    & .input:focus ~ .fieldset {
+      border-color: var(--color-error);
+      border-width: var(--space-0-5);
+    }
   }
 }
 
