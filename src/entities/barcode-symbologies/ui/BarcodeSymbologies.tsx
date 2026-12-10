@@ -177,15 +177,17 @@ function BarcodeSymbologies(): JSX.Element {
   const [selectedFormat, setSelectedFormat] = useState<Option>(
     DOWNLOAD_FORMAT_OPTIONS[0],
   );
+  const [loadedSymbologies, setLoadedSymbologies] = useState<
+    ReadonlySet<BarcodeSymbology>
+  >(new Set());
 
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const loadedSymbologiesRef = useRef<Set<BarcodeSymbology>>(new Set());
 
   const currentSymbology = BARCODE_SYMBOLOGIES[selectedSymbology];
   const { allowedPattern, value } = currentSymbology;
   const isSymbologyLoading =
     totalCapacity === Number.POSITIVE_INFINITY &&
-    !loadedSymbologiesRef.current.has(selectedSymbology);
+    !loadedSymbologies.has(selectedSymbology);
   const { canvasClassName, Component: LoadingSkeleton } =
     SKELETON_BY_BARCODE_SYMBOLOGY[value];
   const symbologyOptions = SYMBOLOGY_OPTIONS_BY_TYPE[selectedBarcodeType];
@@ -199,7 +201,11 @@ function BarcodeSymbologies(): JSX.Element {
   };
 
   const handleProcessComplete = (bits: number, evaluatedText: string) => {
-    loadedSymbologiesRef.current.add(currentSymbology.value);
+    setLoadedSymbologies((previous) =>
+      previous.has(currentSymbology.value)
+        ? previous
+        : new Set(previous).add(currentSymbology.value),
+    );
     const newCapacity = composeTotalCapacity(
       bits,
       currentSymbology.type,
