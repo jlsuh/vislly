@@ -159,6 +159,6 @@ void draw_text(Canvas *c, const char *text, int x, int y)
 void draw_centered_text(Canvas *c, const char *text, int bounding_x, int bounding_width, int y)
 {
     int text_width = measure_text(text);
-    int text_x = bounding_x + (bounding_width - text_width) / 2;
+    int text_x = bounding_x + ((bounding_width - text_width) / 2);
     draw_text(c, text, text_x, y);
 }
