@@ -1,1 +1,1 @@
-Checks: '-*,readability-math-missing-parentheses'
+Checks: "-*,readability-math-missing-parentheses"
