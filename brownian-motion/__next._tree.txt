@@ -3,4 +3,4 @@
 :HL["/vislly/_next/static/chunks/2_9rs0lejrb_4.css","style"]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"brownian-motion","h":64,"c":"$Q2"}]]
-0:{"b":"lldDYXQv9heZ9JlYDievf","t":{"t":{"s":"","h":16,"c":"$Q1"}}}
+0:{"b":"KbtILZK8wjS3BjBcKqF_w","t":{"t":{"s":"","h":16,"c":"$Q1"}}}
