@@ -1,6 +1,7 @@
 ARCH := $(shell uname -m)
 CC := clang
-CFLAGS := -O3 -Wall -Wextra -Wpedantic -Wconversion
+C_STD := -std=c23
+CFLAGS := $(C_STD) -O3 -Wall -Wextra -Wpedantic -Wconversion
 WASMFLAGS := --target=wasm32 -flto -nostdlib -mbulk-memory -Wl,--no-entry -Wl,--lto-O3
 BARCODE_LIB_DIR := src/entities/barcode-symbologies/lib
 SHARED_GRAPHICS_DIR := src/shared/lib/graphics
@@ -38,7 +39,7 @@ bar: graphics
 
 prebar:
 	$(if $(TU),,$(error $(USAGE)))
-	$(CC) -E -P $(TU) $(INCLUDES)
+	$(CC) -E -P $(C_STD) $(TU) $(INCLUDES)
 
 asmbar:
 	$(if $(TU),,$(error $(USAGE)))
@@ -47,7 +48,7 @@ asmbar:
 
 tidy:
 	clang-format -i $(ALL_SRC_FILES) $(ALL_HEADER_FILES)
-	clang-tidy --fix $(ALL_SRC_FILES) -- $(INCLUDES)
+	clang-tidy --fix $(ALL_SRC_FILES) -- $(C_STD) $(INCLUDES)
 
 qrtest:
 	@$(CC) -g -O1 -fsanitize=address -fno-omit-frame-pointer $(CFLAGS) $(BARCODE_LIB_DIR)/qr_code_tests.c $(BARCODE_COMMON_SRC) $(GRAPHICS_SRC) -o $(QR_TEST_OUT)
