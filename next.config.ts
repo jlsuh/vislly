@@ -1,8 +1,9 @@
 import type { NextConfig } from 'next';
 
 const nextConfig: NextConfig = {
+  agentRules: false,
   basePath: '/vislly',
-  distDir: '/out/vislly',
+  distDir: './out/vislly',
   env: {
     NEXT_PUBLIC_LAST_DEPLOY_DATE: new Date().toLocaleDateString('en-US', {
       day: 'numeric',
@@ -14,6 +15,7 @@ const nextConfig: NextConfig = {
     }),
   },
   experimental: {
+    agentUpgrade: false,
     useTypeScriptCli: true,
   },
   images: {
