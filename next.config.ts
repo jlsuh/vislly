@@ -16,6 +16,7 @@ const nextConfig: NextConfig = {
   },
   experimental: {
     agentUpgrade: false,
+    turbopackRustReactCompiler: true,
     useTypeScriptCli: true,
   },
   images: {

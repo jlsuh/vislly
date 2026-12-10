@@ -283,7 +283,7 @@ function TheSoundOfSorting(): JSX.Element {
     [maxRange, cancelAnimationFrameIfAny, playTone, updateStatus],
   );
 
-  const executeVerificationLoop = useCallback(() => {
+  const executeVerificationLoop = () => {
     updateStatus(SortingStatus.Verifying);
     let previousTime = performance.now();
     let pendingExecutionTimeMs = 0;
@@ -312,7 +312,7 @@ function TheSoundOfSorting(): JSX.Element {
       animationFrameIdRef.current = requestAnimationFrame(loop);
     };
     animationFrameIdRef.current = requestAnimationFrame(loop);
-  }, [processVerificationFrame, updateStatus]);
+  };
 
   const executeSortingLoop = () => {
     initAudio();
