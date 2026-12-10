@@ -165,7 +165,9 @@ function BarcodeSymbologies(): JSX.Element {
     Math.min(Math.ceil(window.devicePixelRatio || 1), 4),
   );
   const [barcodeInput, setBarcodeInput] = useState('');
+  const [resetCount, setResetCount] = useState(0);
   const deferredBarcodeInput = useDeferredValue(barcodeInput);
+  const deferredResetCount = useDeferredValue(resetCount);
   const [totalCapacity, setTotalCapacity] = useState(Number.POSITIVE_INFINITY);
   const [selectedBarcodeType, setSelectedBarcodeType] =
     useState(INITIAL_BARCODE_TYPE);
@@ -187,9 +189,12 @@ function BarcodeSymbologies(): JSX.Element {
   const { canvasClassName, Component: LoadingSkeleton } =
     SKELETON_BY_BARCODE_SYMBOLOGY[value];
   const symbologyOptions = SYMBOLOGY_OPTIONS_BY_TYPE[selectedBarcodeType];
+  const canvasInputText =
+    deferredResetCount === resetCount ? deferredBarcodeInput : '';
 
   const resetBarcodeData = () => {
     setBarcodeInput('');
+    setResetCount((count) => count + 1);
     setTotalCapacity(Number.POSITIVE_INFINITY);
   };
 
@@ -296,7 +301,7 @@ function BarcodeSymbologies(): JSX.Element {
               canvasRef={canvasRef}
               currentSymbology={currentSymbology}
               dpr={dpr}
-              inputText={deferredBarcodeInput}
+              inputText={canvasInputText}
               selectedErrorCorrectionLevel={selectedErrorCorrectionLevel}
               onProcessComplete={handleProcessComplete}
             />
