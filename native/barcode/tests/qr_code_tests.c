@@ -357,6 +357,16 @@ void emoji_payload_triggers_utf8_eci_fallback(void)
     ASSERT_TRUE(requires_utf8_eci);
 }
 
+void wasm_memset_writes_exactly_the_requested_number_of_bytes(void)
+{
+    uint8_t buffer[4] = {9, 9, 9, 9};
+    wasm_memset(buffer, 0, 3);
+    uint8_t expected_partial[4] = {0, 0, 0, 9};
+    ASSERT_MEM_EQUALS(expected_partial, buffer, sizeof(buffer));
+    wasm_memset(buffer, 7, 0);
+    ASSERT_MEM_EQUALS(expected_partial, buffer, sizeof(buffer));
+}
+
 void massive_utf8_payload_is_rejected_without_memory_corruption(void)
 {
     static char massive_input[12005];
@@ -411,6 +421,7 @@ int main(void)
                            TEST_FUNC(standard_payloads_do_not_trigger_eci_fallback),
                            TEST_FUNC(extended_latin_character_triggers_utf8_eci_fallback),
                            TEST_FUNC(emoji_payload_triggers_utf8_eci_fallback),
+                           TEST_FUNC(wasm_memset_writes_exactly_the_requested_number_of_bytes),
                            TEST_FUNC(massive_utf8_payload_is_rejected_without_memory_corruption)};
     RUN_TEST_SUITE("qr_code.c", qr_tests);
     return 0;
