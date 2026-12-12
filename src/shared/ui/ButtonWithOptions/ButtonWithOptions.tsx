@@ -17,6 +17,12 @@ type ButtonWithOptionsProps = {
   handleOnClickButton: () => void;
 };
 
+const THEME_CLASS_NAMES: Record<ButtonWithOptionsTheme, string> = {
+  adaptive: '',
+  dark: styles.themeDark,
+  light: styles.themeLight,
+};
+
 function ButtonWithOptions({
   disabled,
   fullWidth = false,
@@ -38,12 +44,7 @@ function ButtonWithOptions({
     handleOnChangeOption(option);
   };
 
-  const themeClass =
-    theme === 'light'
-      ? styles.themeLight
-      : theme === 'dark'
-        ? styles.themeDark
-        : '';
+  const themeClass = THEME_CLASS_NAMES[theme];
   const containerClassName =
     `${styles.container} ${fullWidth ? styles.fullWidth : ''} ${themeClass}`.trim();
 
