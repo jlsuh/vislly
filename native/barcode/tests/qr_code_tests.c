@@ -640,6 +640,240 @@ void max_input_length_is_exactly_the_fitting_boundary(void)
             assert_max_input_length_is_exact(samples[i], levels[j]);
 }
 
+static const VersionCapacity *find_version_capacity(int version, ErrorCorrectionLevel ec_level)
+{
+    for (int i = 0; i < VERSION_CAPACITY_LEN; ++i)
+        if (VERSION_CAPACITIES[i].version == version && VERSION_CAPACITIES[i].ec_level == ec_level)
+            return &VERSION_CAPACITIES[i];
+    return NULL;
+}
+
+static void reset_bit_stream(void)
+{
+    global_bit_offset = 0;
+    wasm_memset(codeword_buffer, 0, sizeof(codeword_buffer));
+}
+
+static void assert_bit_stream_equals(const char *expected_bits)
+{
+    static char actual_bits[(MAX_QR_CODEWORDS * BITS_PER_BYTE) + 1];
+    for (int i = 0; i < global_bit_offset; ++i)
+        actual_bits[i] = ((codeword_buffer[i / BITS_PER_BYTE] >> (7 - (i % BITS_PER_BYTE))) & 1) ? '1' : '0';
+    actual_bits[global_bit_offset] = NULL_TERMINATOR;
+    ASSERT_STR_EQUALS(expected_bits, actual_bits);
+}
+
+static int parse_bits(const char *bits)
+{
+    int value = 0;
+    for (int i = 0; NULL_TERMINATOR != bits[i]; ++i)
+        value = (value << 1) | (bits[i] - '0');
+    return value;
+}
+
+/**
+ * @see https://www.thonky.com/qr-code-tutorial/numeric-mode-encoding
+ */
+void numeric_mode_encodes_groups_of_three_digits(void)
+{
+    reset_bit_stream();
+    numeric_encode_segment_data((const uint8_t *)"8675309", 7);
+    assert_bit_stream_equals("1101100011"
+                             "1000010010"
+                             "1001");
+}
+
+/**
+ * @see https://www.thonky.com/qr-code-tutorial/data-encoding
+ */
+void alphanumeric_mode_encodes_pairs_and_a_trailing_character(void)
+{
+    reset_bit_stream();
+    alphanumeric_encode_segment_data((const uint8_t *)"HELLO WORLD", 11);
+    assert_bit_stream_equals("01100001011"
+                             "01111000110"
+                             "10001011100"
+                             "10110111000"
+                             "10011010100"
+                             "001101");
+}
+
+/**
+ * @see https://www.thonky.com/qr-code-tutorial/byte-mode-encoding
+ */
+void byte_mode_encodes_each_byte(void)
+{
+    reset_bit_stream();
+    byte_encode_segment_data((const uint8_t *)"Hello, world!", 13);
+    assert_bit_stream_equals("01001000011001010110110001101100011011110010110000100000"
+                             "0111011101101111011100100110110001100100"
+                             "00100001");
+}
+
+/**
+ * @see https://www.thonky.com/qr-code-tutorial/kanji-mode-encoding
+ */
+void kanji_mode_compacts_shift_jis_into_thirteen_bits(void)
+{
+    static const uint8_t sjis[] = {0xE4, 0xAA, 0x89, 0xD7};
+    reset_bit_stream();
+    kanji_encode_segment_data(sjis, 2);
+    assert_bit_stream_equals("11010101010100011010010111");
+}
+
+/**
+ * @see https://www.thonky.com/qr-code-tutorial/data-encoding
+ */
+void hello_world_at_1_q_produces_the_published_data_codewords(void)
+{
+    static const uint8_t expected[] = {0x20, 0x5B, 0x0B, 0x78, 0xD1, 0x72, 0xDC, 0x4D, 0x43, 0x40, 0xEC, 0x11, 0xEC};
+    error_correction_level = EC_Q;
+    module_size = 1;
+    qr_data = "HELLO WORLD";
+    process_qr_data();
+    const VersionCapacity *vc = determine_version_and_segment(processed_data, processed_data_len, EC_Q);
+    ASSERT_NOT_NULL(vc);
+    ASSERT_EQUALS(1, vc->version);
+    ASSERT_EQUALS((int)sizeof(expected), vc->data_codewords);
+    ASSERT_MEM_EQUALS(expected, codeword_buffer, sizeof(expected));
+}
+
+/**
+ * @see https://www.thonky.com/qr-code-tutorial/error-correction-coding
+ */
+void error_correction_codewords_for_1_m_match_the_published_example(void)
+{
+    static const uint8_t data[] = {32, 91, 11, 120, 209, 114, 220, 77, 67, 64, 236, 17, 236, 17, 236, 17};
+    static const uint8_t expected_ec[] = {196, 35, 39, 119, 235, 215, 231, 226, 93, 23};
+    initialize_gf_tables();
+    generate_interleaved_codewords(data, find_version_capacity(1, EC_M));
+    ASSERT_MEM_EQUALS(data, interleaved_codewords, sizeof(data));
+    ASSERT_MEM_EQUALS(expected_ec, interleaved_codewords + sizeof(data), sizeof(expected_ec));
+}
+
+/**
+ * @see https://www.thonky.com/qr-code-tutorial/structure-final-message
+ */
+void blocks_for_5_q_are_interleaved_as_published(void)
+{
+    static const uint8_t data[] = {67,  85,  70,  134, 87,  38,  85,  194, 119, 50,  6,   18,  6,   103, 38,  246,
+                                   246, 66,  7,   118, 134, 242, 7,   38,  86,  22,  198, 199, 146, 6,   182, 230,
+                                   247, 119, 50,  7,   118, 134, 87,  38,  82,  6,   134, 151, 50,  7,   70,  247,
+                                   118, 86,  194, 6,   151, 50,  224, 236, 17,  236, 17,  236, 17,  236};
+    static const uint8_t expected[] = {
+        67,  246, 182, 70,  85,  246, 230, 247, 70,  66,  247, 118, 134, 7,   119, 86,  87,  118, 50,  194,
+        38,  134, 7,   6,   85,  242, 118, 151, 194, 7,   134, 50,  119, 38,  87,  224, 50,  86,  38,  236,
+        6,   22,  82,  17,  18,  198, 6,   236, 6,   199, 134, 17,  103, 146, 151, 236, 38,  6,   50,  17,
+        7,   236, 213, 87,  148, 140, 199, 204, 116, 100, 11,  96,  177, 250, 45,  60,  212, 247, 115, 202,
+        76,  108, 247, 182, 133, 131, 241, 124, 75,  37,  223, 157, 242, 104, 229, 200, 238, 253, 248, 134,
+        76,  113, 154, 27,  195, 111, 117, 129, 230, 235, 154, 209, 189, 197, 111, 17,  10,  83,  86,  163,
+        108, 6,   161, 163, 240, 205, 111, 120, 192, 89,  39,  133, 141, 74};
+    initialize_gf_tables();
+    generate_interleaved_codewords(data, find_version_capacity(5, EC_Q));
+    ASSERT_MEM_EQUALS(expected, interleaved_codewords, sizeof(expected));
+}
+
+/**
+ * @see https://www.thonky.com/qr-code-tutorial/format-version-tables
+ */
+void format_information_matches_the_published_table(void)
+{
+    static const char *const expected[4][8] = {
+        {"111011111000100", "111001011110011", "111110110101010", "111100010011101", "110011000101111",
+         "110001100011000", "110110001000001", "110100101110110"},
+        {"101010000010010", "101000100100101", "101111001111100", "101101101001011", "100010111111001",
+         "100000011001110", "100111110010111", "100101010100000"},
+        {"011010101011111", "011000001101000", "011111100110001", "011101000000110", "010010010110100",
+         "010000110000011", "010111011011010", "010101111101101"},
+        {"001011010001001", "001001110111110", "001110011100111", "001100111010000", "000011101100010",
+         "000001001010101", "000110100001100", "000100000111011"},
+    };
+    ErrorCorrectionLevel levels[] = {EC_L, EC_M, EC_Q, EC_H};
+    for (int level = 0; level < 4; ++level)
+        for (int mask = 0; mask < 8; ++mask)
+            ASSERT_EQUALS(parse_bits(expected[level][mask]), get_format_info(levels[level], mask));
+}
+
+/**
+ * @see https://www.thonky.com/qr-code-tutorial/format-version-tables
+ */
+void version_information_matches_the_published_table(void)
+{
+    ASSERT_EQUALS(parse_bits("000111110010010100"), get_version_info(7));
+    ASSERT_EQUALS(parse_bits("001000010110111100"), get_version_info(8));
+    ASSERT_EQUALS(parse_bits("010101011010000011"), get_version_info(21));
+    ASSERT_EQUALS(parse_bits("101000110001101001"), get_version_info(40));
+}
+
+static void assert_alignment_coords(int version, const int *expected, int expected_count)
+{
+    const int *coords = ALIGNMENT_PATTERN_COORDS[version];
+    ASSERT_EQUALS(expected_count, get_alignment_coords_count(coords));
+    ASSERT_MEM_EQUALS(expected, coords, sizeof(int) * (size_t)expected_count);
+}
+
+/**
+ * @see https://www.thonky.com/qr-code-tutorial/alignment-pattern-locations
+ */
+void alignment_pattern_centers_match_the_published_table(void)
+{
+    static const int version_2[] = {6, 18};
+    static const int version_7[] = {6, 22, 38};
+    static const int version_22[] = {6, 26, 50, 74, 98};
+    static const int version_32[] = {6, 34, 60, 86, 112, 138};
+    static const int version_40[] = {6, 30, 58, 86, 114, 142, 170};
+    assert_alignment_coords(2, version_2, (int)ARRAY_LENGTH(version_2));
+    assert_alignment_coords(7, version_7, (int)ARRAY_LENGTH(version_7));
+    assert_alignment_coords(22, version_22, (int)ARRAY_LENGTH(version_22));
+    assert_alignment_coords(32, version_32, (int)ARRAY_LENGTH(version_32));
+    assert_alignment_coords(40, version_40, (int)ARRAY_LENGTH(version_40));
+}
+
+static bool published_mask_condition(int mask, int row, int column)
+{
+    switch (mask) {
+    case 0:
+        return (row + column) % 2 == 0;
+    case 1:
+        return row % 2 == 0;
+    case 2:
+        return column % 3 == 0;
+    case 3:
+        return (row + column) % 3 == 0;
+    case 4:
+        return ((row / 2) + (column / 3)) % 2 == 0;
+    case 5:
+        return ((row * column) % 2) + ((row * column) % 3) == 0;
+    case 6:
+        return (((row * column) % 2) + ((row * column) % 3)) % 2 == 0;
+    default:
+        return (((row + column) % 2) + ((row * column) % 3)) % 2 == 0;
+    }
+}
+
+/**
+ * @see https://www.thonky.com/qr-code-tutorial/mask-patterns
+ */
+void mask_patterns_match_the_published_formulas(void)
+{
+    for (int mask = 0; mask < 8; ++mask)
+        for (int row = 0; row < MAX_QR_MODULES; ++row)
+            for (int column = 0; column < MAX_QR_MODULES; ++column)
+                ASSERT_EQUALS(published_mask_condition(mask, row, column), evaluate_mask_condition(mask, row, column));
+}
+
+/**
+ * @see https://www.thonky.com/qr-code-tutorial/data-masking
+ */
+void dark_module_balance_penalty_matches_the_published_example(void)
+{
+    int grid_size = 21;
+    int dark_modules = 213;
+    for (int i = 0; i < grid_size * grid_size; ++i)
+        eval_grid[i / grid_size][i % grid_size] = i < dark_modules ? 1 : 0;
+    ASSERT_EQUALS(0, score_penalty_rule_4(grid_size));
+}
+
 void wasm_memset_writes_exactly_the_requested_number_of_bytes(void)
 {
     uint8_t buffer[4] = {9, 9, 9, 9};
@@ -723,6 +957,18 @@ int main(void)
         TEST_FUNC(bitstream_decodes_back_to_the_input_in_every_mode),
         TEST_FUNC(appending_digits_past_the_limit_never_fits_again),
         TEST_FUNC(max_input_length_is_exactly_the_fitting_boundary),
+        TEST_FUNC(numeric_mode_encodes_groups_of_three_digits),
+        TEST_FUNC(alphanumeric_mode_encodes_pairs_and_a_trailing_character),
+        TEST_FUNC(byte_mode_encodes_each_byte),
+        TEST_FUNC(kanji_mode_compacts_shift_jis_into_thirteen_bits),
+        TEST_FUNC(hello_world_at_1_q_produces_the_published_data_codewords),
+        TEST_FUNC(error_correction_codewords_for_1_m_match_the_published_example),
+        TEST_FUNC(blocks_for_5_q_are_interleaved_as_published),
+        TEST_FUNC(format_information_matches_the_published_table),
+        TEST_FUNC(version_information_matches_the_published_table),
+        TEST_FUNC(alignment_pattern_centers_match_the_published_table),
+        TEST_FUNC(mask_patterns_match_the_published_formulas),
+        TEST_FUNC(dark_module_balance_penalty_matches_the_published_example),
         TEST_FUNC(wasm_memset_writes_exactly_the_requested_number_of_bytes),
         TEST_FUNC(data_buffer_fits_the_largest_qr_input_in_utf8),
         TEST_FUNC(massive_utf8_payload_is_rejected_without_memory_corruption)};
