@@ -49,7 +49,7 @@ const MATRIX_2D_REQUIRED_FUNCTIONS: ReadonlyDeep<
 });
 
 const graphicsLibCache = new Map<string, Promise<WebAssembly.Module>>();
-const barcodesCache = new Map<string, Promise<unknown>>();
+const barcodesCache = new Map<string, Promise<BarcodeWasmMap[BarcodeType]>>();
 
 function hasProperty<K extends PropertyKey>(
   value: object,
@@ -120,13 +120,13 @@ async function instantiateBarcodeWasm<T extends BarcodeType>(
   return exports;
 }
 
-function fetchBarcodeWasm<T extends BarcodeType>(
+function fetchBarcodeWasm(
   fileName: string,
-  barcodeType: T,
-): Promise<BarcodeWasmMap[T]> {
+  barcodeType: BarcodeType,
+): Promise<BarcodeWasmMap[BarcodeType]> {
   return barcodesCache.getOrInsertComputed(fileName, () =>
     instantiateBarcodeWasm(fileName, barcodeType),
-  ) as Promise<BarcodeWasmMap[T]>;
+  );
 }
 
 export {
