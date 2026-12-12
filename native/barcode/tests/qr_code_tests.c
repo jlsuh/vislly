@@ -232,6 +232,20 @@ void max_input_length_repeats_the_last_character(void)
     ASSERT_EQUALS(784, max_input_length_for("\xE6\x97\xA5", EC_H));
 }
 
+void max_input_length_of_input_larger_than_the_old_data_buffer_is_its_longest_fitting_prefix(void)
+{
+    static char kanji_input[32768];
+    int offset = 0;
+    for (int i = 0; i < 7089; ++i) {
+        kanji_input[offset++] = '\xE6';
+        kanji_input[offset++] = '\x97';
+        kanji_input[offset++] = '\xA5';
+    }
+    kanji_input[offset] = NULL_TERMINATOR;
+    ASSERT_TRUE(offset < get_data_buffer_size());
+    ASSERT_EQUALS(1817, max_input_length_for(kanji_input, EC_L));
+}
+
 void max_input_length_of_oversized_input_is_its_longest_fitting_prefix(void)
 {
     static char oversized[2048];
@@ -636,6 +650,12 @@ void wasm_memset_writes_exactly_the_requested_number_of_bytes(void)
     ASSERT_MEM_EQUALS(expected_partial, buffer, sizeof(buffer));
 }
 
+void data_buffer_fits_the_largest_qr_input_in_utf8(void)
+{
+    int max_utf8_bytes_per_char = 3;
+    ASSERT_TRUE(get_data_buffer_size() > 7089 * max_utf8_bytes_per_char);
+}
+
 void massive_utf8_payload_is_rejected_without_memory_corruption(void)
 {
     static char massive_input[12005];
@@ -655,54 +675,57 @@ void massive_utf8_payload_is_rejected_without_memory_corruption(void)
 
 int main(void)
 {
-    TestCase qr_tests[] = {TEST_FUNC(determines_correct_version_for_sizes_1_to_9),
-                           TEST_FUNC(determines_correct_version_for_sizes_10_to_26),
-                           TEST_FUNC(determines_correct_version_for_sizes_27_to_40),
-                           TEST_FUNC(processing_valid_data_generates_a_bit_stream),
-                           TEST_FUNC(generator_polynomial_of_degree_7_matches_the_iso_standard),
-                           TEST_FUNC(generator_polynomial_of_degree_10_matches_the_iso_standard),
-                           TEST_FUNC(generator_polynomial_of_degree_68_matches_the_iso_standard),
-                           TEST_FUNC(error_correction_blocks_for_version_1_m_match_the_iso_standard),
-                           TEST_FUNC(error_correction_blocks_for_version_40_h_match_the_iso_standard),
-                           TEST_FUNC(encodes_pure_kanji_input_using_kanji_mode),
-                           TEST_FUNC(transitions_from_alphanumeric_to_kanji_mode_when_kanji_is_encountered),
-                           TEST_FUNC(encodes_short_alphanumeric_and_kanji_input_in_byte_mode_when_cheaper),
-                           TEST_FUNC(switches_trailing_digits_to_numeric_mode_when_cheaper),
-                           TEST_FUNC(appending_a_character_never_reduces_the_required_bits),
-                           TEST_FUNC(max_input_length_of_empty_input_is_the_numeric_capacity),
-                           TEST_FUNC(max_input_length_repeats_the_last_character),
-                           TEST_FUNC(max_input_length_of_oversized_input_is_its_longest_fitting_prefix),
-                           TEST_FUNC(retains_byte_mode_when_kanji_sequence_is_too_short_for_optimization),
-                           TEST_FUNC(encodes_single_kanji_character_using_kanji_mode),
-                           TEST_FUNC(switches_to_kanji_mode_only_when_sequence_exceeds_optimization_threshold),
-                           TEST_FUNC(encodes_shift_jis_boundary_characters_using_kanji_mode),
-                           TEST_FUNC(numeric_capacity_is_strictly_enforced_at_ec_l),
-                           TEST_FUNC(numeric_capacity_is_strictly_enforced_at_ec_m),
-                           TEST_FUNC(numeric_capacity_is_strictly_enforced_at_ec_q),
-                           TEST_FUNC(numeric_capacity_is_strictly_enforced_at_ec_h),
-                           TEST_FUNC(alphanumeric_capacity_is_strictly_enforced_at_ec_l),
-                           TEST_FUNC(alphanumeric_capacity_is_strictly_enforced_at_ec_m),
-                           TEST_FUNC(alphanumeric_capacity_is_strictly_enforced_at_ec_q),
-                           TEST_FUNC(alphanumeric_capacity_is_strictly_enforced_at_ec_h),
-                           TEST_FUNC(byte_capacity_is_strictly_enforced_at_ec_l),
-                           TEST_FUNC(byte_capacity_is_strictly_enforced_at_ec_m),
-                           TEST_FUNC(byte_capacity_is_strictly_enforced_at_ec_q),
-                           TEST_FUNC(byte_capacity_is_strictly_enforced_at_ec_h),
-                           TEST_FUNC(kanji_capacity_is_strictly_enforced_at_ec_l),
-                           TEST_FUNC(kanji_capacity_is_strictly_enforced_at_ec_m),
-                           TEST_FUNC(kanji_capacity_is_strictly_enforced_at_ec_q),
-                           TEST_FUNC(kanji_capacity_is_strictly_enforced_at_ec_h),
-                           TEST_FUNC(utf8_eci_fallback_applies_capacity_penalty_at_boundary),
-                           TEST_FUNC(standard_payloads_do_not_trigger_eci_fallback),
-                           TEST_FUNC(extended_latin_character_triggers_utf8_eci_fallback),
-                           TEST_FUNC(halfwidth_katakana_triggers_utf8_eci_fallback),
-                           TEST_FUNC(characters_remapped_to_ascii_bytes_trigger_utf8_eci_fallback),
-                           TEST_FUNC(emoji_payload_triggers_utf8_eci_fallback),
-                           TEST_FUNC(bitstream_decodes_back_to_the_input_in_every_mode),
-                           TEST_FUNC(appending_digits_past_the_limit_never_fits_again),
-                           TEST_FUNC(max_input_length_is_exactly_the_fitting_boundary),
-                           TEST_FUNC(wasm_memset_writes_exactly_the_requested_number_of_bytes),
-                           TEST_FUNC(massive_utf8_payload_is_rejected_without_memory_corruption)};
+    TestCase qr_tests[] = {
+        TEST_FUNC(determines_correct_version_for_sizes_1_to_9),
+        TEST_FUNC(determines_correct_version_for_sizes_10_to_26),
+        TEST_FUNC(determines_correct_version_for_sizes_27_to_40),
+        TEST_FUNC(processing_valid_data_generates_a_bit_stream),
+        TEST_FUNC(generator_polynomial_of_degree_7_matches_the_iso_standard),
+        TEST_FUNC(generator_polynomial_of_degree_10_matches_the_iso_standard),
+        TEST_FUNC(generator_polynomial_of_degree_68_matches_the_iso_standard),
+        TEST_FUNC(error_correction_blocks_for_version_1_m_match_the_iso_standard),
+        TEST_FUNC(error_correction_blocks_for_version_40_h_match_the_iso_standard),
+        TEST_FUNC(encodes_pure_kanji_input_using_kanji_mode),
+        TEST_FUNC(transitions_from_alphanumeric_to_kanji_mode_when_kanji_is_encountered),
+        TEST_FUNC(encodes_short_alphanumeric_and_kanji_input_in_byte_mode_when_cheaper),
+        TEST_FUNC(switches_trailing_digits_to_numeric_mode_when_cheaper),
+        TEST_FUNC(appending_a_character_never_reduces_the_required_bits),
+        TEST_FUNC(max_input_length_of_empty_input_is_the_numeric_capacity),
+        TEST_FUNC(max_input_length_repeats_the_last_character),
+        TEST_FUNC(max_input_length_of_oversized_input_is_its_longest_fitting_prefix),
+        TEST_FUNC(max_input_length_of_input_larger_than_the_old_data_buffer_is_its_longest_fitting_prefix),
+        TEST_FUNC(retains_byte_mode_when_kanji_sequence_is_too_short_for_optimization),
+        TEST_FUNC(encodes_single_kanji_character_using_kanji_mode),
+        TEST_FUNC(switches_to_kanji_mode_only_when_sequence_exceeds_optimization_threshold),
+        TEST_FUNC(encodes_shift_jis_boundary_characters_using_kanji_mode),
+        TEST_FUNC(numeric_capacity_is_strictly_enforced_at_ec_l),
+        TEST_FUNC(numeric_capacity_is_strictly_enforced_at_ec_m),
+        TEST_FUNC(numeric_capacity_is_strictly_enforced_at_ec_q),
+        TEST_FUNC(numeric_capacity_is_strictly_enforced_at_ec_h),
+        TEST_FUNC(alphanumeric_capacity_is_strictly_enforced_at_ec_l),
+        TEST_FUNC(alphanumeric_capacity_is_strictly_enforced_at_ec_m),
+        TEST_FUNC(alphanumeric_capacity_is_strictly_enforced_at_ec_q),
+        TEST_FUNC(alphanumeric_capacity_is_strictly_enforced_at_ec_h),
+        TEST_FUNC(byte_capacity_is_strictly_enforced_at_ec_l),
+        TEST_FUNC(byte_capacity_is_strictly_enforced_at_ec_m),
+        TEST_FUNC(byte_capacity_is_strictly_enforced_at_ec_q),
+        TEST_FUNC(byte_capacity_is_strictly_enforced_at_ec_h),
+        TEST_FUNC(kanji_capacity_is_strictly_enforced_at_ec_l),
+        TEST_FUNC(kanji_capacity_is_strictly_enforced_at_ec_m),
+        TEST_FUNC(kanji_capacity_is_strictly_enforced_at_ec_q),
+        TEST_FUNC(kanji_capacity_is_strictly_enforced_at_ec_h),
+        TEST_FUNC(utf8_eci_fallback_applies_capacity_penalty_at_boundary),
+        TEST_FUNC(standard_payloads_do_not_trigger_eci_fallback),
+        TEST_FUNC(extended_latin_character_triggers_utf8_eci_fallback),
+        TEST_FUNC(halfwidth_katakana_triggers_utf8_eci_fallback),
+        TEST_FUNC(characters_remapped_to_ascii_bytes_trigger_utf8_eci_fallback),
+        TEST_FUNC(emoji_payload_triggers_utf8_eci_fallback),
+        TEST_FUNC(bitstream_decodes_back_to_the_input_in_every_mode),
+        TEST_FUNC(appending_digits_past_the_limit_never_fits_again),
+        TEST_FUNC(max_input_length_is_exactly_the_fitting_boundary),
+        TEST_FUNC(wasm_memset_writes_exactly_the_requested_number_of_bytes),
+        TEST_FUNC(data_buffer_fits_the_largest_qr_input_in_utf8),
+        TEST_FUNC(massive_utf8_payload_is_rejected_without_memory_corruption)};
     RUN_TEST_SUITE("qr_code.c", qr_tests);
     return 0;
 }

@@ -6,7 +6,7 @@
 #include "unicode_to_sjis.h"
 
 #define MAX_QR_CODEWORDS 4096
-#define MAX_QR_INPUT_LEN 32768
+#define MAX_QR_INPUT_LEN DATA_BUFFER_SIZE
 #define MAX_QR_MODULES 177
 #define MAX_SEGMENTS 4096
 #define UNREACHABLE_BITS 0x3FFFFFFF
@@ -216,7 +216,7 @@ static uint8_t segmentation_trace[MAX_QR_INPUT_LEN][STATE_COUNT];
 static int unit_offsets[MAX_QR_INPUT_LEN + 1];
 
 static char length_probe_buffer[MAX_QR_INPUT_LEN];
-static int code_point_offsets[BARCODE_BUFFER_SIZE + 1];
+static int code_point_offsets[DATA_BUFFER_SIZE + 1];
 
 static const int STATE_MODES[STATE_COUNT] = {
     NUMERIC_MODE_INDICATOR,      NUMERIC_MODE_INDICATOR, NUMERIC_MODE_INDICATOR, ALPHANUMERIC_MODE_INDICATOR,

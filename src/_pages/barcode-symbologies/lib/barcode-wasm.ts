@@ -11,6 +11,7 @@ interface BaseBarcodeWasm {
   get_custom_font_glyphs_buffer: () => number;
   get_custom_font_widths_buffer: () => number;
   get_data_buffer: () => number;
+  get_data_buffer_size: () => number;
   get_height: () => number;
   get_pixel_buffer: () => number;
   get_width: () => number;
@@ -34,6 +35,7 @@ const BASE_REQUIRED_FUNCTIONS: ReadonlyDeep<
   get_custom_font_glyphs_buffer: true,
   get_custom_font_widths_buffer: true,
   get_data_buffer: true,
+  get_data_buffer_size: true,
   get_height: true,
   get_pixel_buffer: true,
   get_width: true,

@@ -33,6 +33,7 @@
 #define HORIZONTAL_QUIET_ZONE_MULTIPLIER 10
 
 #define BARCODE_BUFFER_SIZE 8192
+#define DATA_BUFFER_SIZE 32768
 
 #define MAX_DPR 4
 #define MIN_DPR 1
@@ -48,7 +49,7 @@
 #define MATH_MIN(a, b) ((a) < (b) ? (a) : (b))
 #define MATH_ABS(x) ((x) < 0 ? -(x) : (x))
 
-extern char data_buffer[BARCODE_BUFFER_SIZE];
+extern char data_buffer[DATA_BUFFER_SIZE];
 extern int canvas_height;
 extern int canvas_width;
 extern int dpr;
@@ -72,6 +73,7 @@ int wasm_strlen(const char *s);
 void *wasm_memset(void *dest, int c, size_t n);
 
 char *get_data_buffer(void);
+int get_data_buffer_size(void);
 int get_height(void);
 int get_width(void);
 uint32_t *get_pixel_buffer(void);
@@ -85,6 +87,7 @@ void draw_text(Canvas *c, const char *text, int x, int y);
 void draw_centered_text(Canvas *c, const char *text, int bounding_x, int bounding_width, int y);
 
 WASM_EXPORT("get_data_buffer") char *get_data_buffer(void);
+WASM_EXPORT("get_data_buffer_size") int get_data_buffer_size(void);
 WASM_EXPORT("get_height") int get_height(void);
 WASM_EXPORT("get_pixel_buffer") uint32_t *get_pixel_buffer(void);
 WASM_EXPORT("get_width") int get_width(void);

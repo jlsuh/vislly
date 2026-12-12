@@ -41,6 +41,11 @@ function renderBarcodeText(
   const inputPtr = barcodeWasm.get_data_buffer();
   const wasmMem = new Uint8Array(barcodeWasm.memory.buffer);
   const encodedText = TEXT_ENCODER.encode(text);
+  if (encodedText.length >= barcodeWasm.get_data_buffer_size()) {
+    throw new RangeError(
+      `Barcode text of ${encodedText.length} bytes exceeds the WASM data buffer`,
+    );
+  }
   wasmMem.set(encodedText, inputPtr);
   wasmMem[inputPtr + encodedText.length] = 0;
   barcodeWasm.render();

@@ -5,7 +5,7 @@
 #include "barcode.h"
 #include "graphics.h"
 
-char data_buffer[BARCODE_BUFFER_SIZE];
+char data_buffer[DATA_BUFFER_SIZE];
 int canvas_height = 0;
 int canvas_width = 0;
 int dpr = 1;
@@ -97,6 +97,11 @@ void *wasm_memset(void *dest, int c, size_t n)
 char *get_data_buffer(void)
 {
     return data_buffer;
+}
+
+int get_data_buffer_size(void)
+{
+    return DATA_BUFFER_SIZE;
 }
 
 int get_height(void)
