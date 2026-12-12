@@ -47,8 +47,7 @@ static void check_bits(const char *utf8_string, ErrorCorrectionLevel ec_level, i
     qr_data = utf8_string;
     error_correction_level = ec_level;
     prepare_qr_data(qr_data);
-    segment_data(processed_data, processed_data_len, 3);
-    ASSERT_EQUALS(expected_remaining_bits, get_remaining_bits());
+    ASSERT_EQUALS(expected_remaining_bits, calculate_remaining_bits());
 }
 
 void determines_correct_version_for_sizes_1_to_9(void)
@@ -162,10 +161,84 @@ void encodes_pure_kanji_input_using_kanji_mode(void)
 
 void transitions_from_alphanumeric_to_kanji_mode_when_kanji_is_encountered(void)
 {
-    check_bits("QR\xE7\x82\xB9", EC_L, 23591);
-    check_bits("QR\xE7\x82\xB9", EC_M, 18615);
-    check_bits("QR\xE7\x82\xB9", EC_Q, 13271);
-    check_bits("QR\xE7\x82\xB9", EC_H, 10151);
+    check_bits("QRCODEQRCODE\xE7\x82\xB9", EC_L, 23536);
+    check_bits("QRCODEQRCODE\xE7\x82\xB9", EC_M, 18560);
+    check_bits("QRCODEQRCODE\xE7\x82\xB9", EC_Q, 13216);
+    check_bits("QRCODEQRCODE\xE7\x82\xB9", EC_H, 10096);
+}
+
+void encodes_short_alphanumeric_and_kanji_input_in_byte_mode_when_cheaper(void)
+{
+    check_bits("QR\xE7\x82\xB9", EC_L, 23596);
+    check_bits("QR\xE7\x82\xB9", EC_M, 18620);
+    check_bits("QR\xE7\x82\xB9", EC_Q, 13276);
+    check_bits("QR\xE7\x82\xB9", EC_H, 10156);
+}
+
+void switches_trailing_digits_to_numeric_mode_when_cheaper(void)
+{
+    check_bits("a1234567", EC_H, 10138);
+}
+
+static uint32_t next_random(uint32_t *state)
+{
+    *state = (*state * 1664525u) + 1013904223u;
+    return *state >> 8;
+}
+
+void appending_a_character_never_reduces_the_required_bits(void)
+{
+    static const char *const pieces[] = {"0",           "7", "A", " ", "$", "a", "z", "\xE7\x82\xB9", "\xE3\x81\x82",
+                                         "\xEF\xBD\xB1"};
+    static char text[512];
+    uint32_t seed = 12345u;
+    for (int sample = 0; sample < 3000; ++sample) {
+        int offset = 0;
+        int previous_bits = 0;
+        int piece_count = (int)(next_random(&seed) % 60u);
+        for (int i = 0; i < piece_count; ++i) {
+            const char *piece = pieces[next_random(&seed) % (sizeof(pieces) / sizeof(pieces[0]))];
+            for (int j = 0; NULL_TERMINATOR != piece[j]; ++j)
+                text[offset++] = piece[j];
+            text[offset] = NULL_TERMINATOR;
+            prepare_qr_data(text);
+            int bits = calculate_total_bits(processed_data, processed_data_len, MAX_QR_VERSION, false);
+            ASSERT_TRUE(bits >= previous_bits);
+            previous_bits = bits;
+        }
+    }
+}
+
+static int max_input_length_for(const char *utf8_string, ErrorCorrectionLevel ec_level)
+{
+    int i = 0;
+    for (; NULL_TERMINATOR != utf8_string[i]; ++i)
+        data_buffer[i] = utf8_string[i];
+    data_buffer[i] = NULL_TERMINATOR;
+    error_correction_level = ec_level;
+    return get_max_input_length();
+}
+
+void max_input_length_of_empty_input_is_the_numeric_capacity(void)
+{
+    ASSERT_EQUALS(3057, max_input_length_for("", EC_H));
+    ASSERT_EQUALS(7089, max_input_length_for("", EC_L));
+}
+
+void max_input_length_repeats_the_last_character(void)
+{
+    ASSERT_EQUALS(1273, max_input_length_for("a", EC_H));
+    ASSERT_EQUALS(1852, max_input_length_for("A", EC_H));
+    ASSERT_EQUALS(784, max_input_length_for("\xE6\x97\xA5", EC_H));
+}
+
+void max_input_length_of_oversized_input_is_its_longest_fitting_prefix(void)
+{
+    static char oversized[2048];
+    for (int i = 0; i < 1300; ++i)
+        oversized[i] = 'a';
+    oversized[1300] = NULL_TERMINATOR;
+    ASSERT_EQUALS(1273, max_input_length_for(oversized, EC_H));
 }
 
 void retains_byte_mode_when_kanji_sequence_is_too_short_for_optimization(void)
@@ -357,6 +430,185 @@ void emoji_payload_triggers_utf8_eci_fallback(void)
     ASSERT_TRUE(requires_utf8_eci);
 }
 
+static int bit_cursor;
+
+static int read_codeword_bits(int bit_count)
+{
+    int value = 0;
+    for (int i = 0; i < bit_count; ++i) {
+        int bit = (codeword_buffer[bit_cursor / BITS_PER_BYTE] >> (7 - (bit_cursor % BITS_PER_BYTE))) & 1;
+        value = (value << 1) | bit;
+        ++bit_cursor;
+    }
+    return value;
+}
+
+static int decode_numeric_segment(int count, uint8_t *out)
+{
+    int written = 0;
+    for (; count >= 3; count -= 3) {
+        int value = read_codeword_bits(NUMERIC_GROUP_BITS_3);
+        out[written++] = (uint8_t)('0' + (value / 100));
+        out[written++] = (uint8_t)('0' + ((value / 10) % 10));
+        out[written++] = (uint8_t)('0' + (value % 10));
+    }
+    if (2 == count) {
+        int value = read_codeword_bits(NUMERIC_GROUP_BITS_2);
+        out[written++] = (uint8_t)('0' + (value / 10));
+        out[written++] = (uint8_t)('0' + (value % 10));
+    } else if (1 == count) {
+        out[written++] = (uint8_t)('0' + read_codeword_bits(NUMERIC_GROUP_BITS_1));
+    }
+    return written;
+}
+
+static int decode_alphanumeric_segment(int count, uint8_t *out)
+{
+    static const char alphabet[] = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ $%*+-./:";
+    int written = 0;
+    for (; count >= 2; count -= 2) {
+        int value = read_codeword_bits(ALPHA_PAIR_BITS);
+        out[written++] = (uint8_t)alphabet[value / ALPHA_PAIR_MULTIPLIER];
+        out[written++] = (uint8_t)alphabet[value % ALPHA_PAIR_MULTIPLIER];
+    }
+    if (1 == count)
+        out[written++] = (uint8_t)alphabet[read_codeword_bits(ALPHA_SINGLE_BITS)];
+    return written;
+}
+
+static int decode_kanji_segment(int count, uint8_t *out)
+{
+    int written = 0;
+    for (int i = 0; i < count; ++i) {
+        int value = read_codeword_bits(KANJI_BITS_PER_CHAR);
+        int sjis = ((value / SJIS_KANJI_MULTIPLIER) << 8) | (value % SJIS_KANJI_MULTIPLIER);
+        sjis += (sjis + SJIS_KANJI_BLOCK_1_MIN <= SJIS_KANJI_BLOCK_1_MAX) ? SJIS_KANJI_BLOCK_1_MIN
+                                                                          : SJIS_KANJI_BLOCK_2_OFFSET;
+        out[written++] = (uint8_t)(sjis >> 8);
+        out[written++] = (uint8_t)(sjis & LSB_MASK);
+    }
+    return written;
+}
+
+static void assert_bitstream_round_trips(const char *utf8_string, ErrorCorrectionLevel ec_level)
+{
+    static uint8_t decoded[MAX_QR_INPUT_LEN];
+    error_correction_level = ec_level;
+    module_size = 1;
+    qr_data = utf8_string;
+    process_qr_data();
+    const VersionCapacity *vc = determine_version_and_segment(processed_data, processed_data_len, ec_level);
+    ASSERT_NOT_NULL(vc);
+    bit_cursor = 0;
+    int decoded_len = 0;
+    int data_end = 0;
+    while (bit_cursor + MODE_INDICATOR_BITS <= vc->data_codewords * BITS_PER_BYTE) {
+        int mode = read_codeword_bits(MODE_INDICATOR_BITS);
+        if (0 == mode)
+            break;
+        if (ECI_MODE_INDICATOR == mode) {
+            ASSERT_EQUALS(ECI_UTF8_DESIGNATOR, read_codeword_bits(ECI_DESIGNATOR_BITS));
+            continue;
+        }
+        int count = read_codeword_bits(get_cci_bits(mode, vc->version));
+        if (NUMERIC_MODE_INDICATOR == mode)
+            decoded_len += decode_numeric_segment(count, decoded + decoded_len);
+        else if (ALPHANUMERIC_MODE_INDICATOR == mode)
+            decoded_len += decode_alphanumeric_segment(count, decoded + decoded_len);
+        else if (KANJI_MODE_INDICATOR == mode)
+            decoded_len += decode_kanji_segment(count, decoded + decoded_len);
+        else
+            for (int i = 0; i < count; ++i)
+                decoded[decoded_len++] = (uint8_t)read_codeword_bits(BITS_PER_BYTE);
+        data_end = bit_cursor;
+    }
+    ASSERT_EQUALS(processed_data_len, decoded_len);
+    ASSERT_MEM_EQUALS(processed_data, decoded, (size_t)decoded_len);
+    ASSERT_EQUALS(calculate_total_bits(processed_data, processed_data_len, vc->version, false), data_end);
+}
+
+void bitstream_decodes_back_to_the_input_in_every_mode(void)
+{
+    static const char *const samples[] = {
+        "0123456789",
+        "HELLO WORLD $%*+-./:",
+        "hello world",
+        "\xE7\x82\xB9\xE8\x8C\x97\xE6\x97\xA5",
+        "QRCODEQRCODE\xE7\x82\xB9",
+        "a1234567",
+        "abc 0123456789 DEF \xE6\x97\xA5\xE6\x97\xA5\xE6\x97\xA5 xyz",
+        "caf\xC3\xA9 \xF0\x9F\x9A\x80",
+        "\xEF\xBD\xB1\xEF\xBD\xB2 \xC2\xA5\x31\x30\x30 \xE2\x80\xBE",
+    };
+    ErrorCorrectionLevel levels[] = {EC_L, EC_M, EC_Q, EC_H};
+    for (size_t i = 0; i < ARRAY_LENGTH(samples); ++i)
+        for (size_t j = 0; j < ARRAY_LENGTH(levels); ++j)
+            assert_bitstream_round_trips(samples[i], levels[j]);
+}
+
+static void build_limit_text(char *buffer, int padding, int trailing_digits)
+{
+    static const char tail[] = " pqoi23j rpajsdv Q\"#$   al\xC3\xB1sjf asdfaksdjflj1l2k3j1239 ui10923 01923 123 12i3j "
+                               "012j 312011";
+    int offset = 0;
+    for (int i = 0; i < padding; ++i)
+        buffer[offset++] = 'x';
+    for (int i = 0; NULL_TERMINATOR != tail[i]; ++i)
+        buffer[offset++] = tail[i];
+    for (int i = 0; i < trailing_digits; ++i)
+        buffer[offset++] = '1';
+    buffer[offset] = NULL_TERMINATOR;
+}
+
+void appending_digits_past_the_limit_never_fits_again(void)
+{
+    static char text[2048];
+    build_limit_text(text, 1184, 0);
+    ASSERT_EQUALS(1273, max_input_length_for(text, EC_H));
+    for (int digits = 1; digits <= 10; ++digits) {
+        build_limit_text(text, 1184, digits);
+        ASSERT_FALSE(fits_largest_version(text));
+    }
+}
+
+static void assert_max_input_length_is_exact(const char *utf8_string, ErrorCorrectionLevel ec_level)
+{
+    static char probe[MAX_QR_INPUT_LEN];
+    int max_length = max_input_length_for(utf8_string, ec_level);
+    int input_len = wasm_strlen(utf8_string);
+    int code_point_count = index_code_points(utf8_string, input_len);
+    int input_utf16_units = count_utf16_units_until(code_point_count);
+    if (max_length < input_utf16_units) {
+        ASSERT_TRUE(prefix_fits(utf8_string, max_length));
+        ASSERT_FALSE(prefix_fits(utf8_string, max_length + 1));
+        return;
+    }
+    const char *unit = code_point_count > 0 ? utf8_string + code_point_offsets[code_point_count - 1] : "0";
+    int unit_len = code_point_count > 0 ? input_len - code_point_offsets[code_point_count - 1] : 1;
+    int repetitions = (max_length - input_utf16_units) / count_utf16_units(unit_len);
+    for (int extra = 0; extra <= 1; ++extra) {
+        int offset = 0;
+        for (int i = 0; i < input_len; ++i)
+            probe[offset++] = utf8_string[i];
+        for (int i = 0; i < repetitions + extra; ++i)
+            for (int j = 0; j < unit_len; ++j)
+                probe[offset++] = unit[j];
+        probe[offset] = NULL_TERMINATOR;
+        prepare_qr_data(probe);
+        ASSERT_EQUALS(0 == extra, calculate_remaining_bits() >= 0);
+    }
+}
+
+void max_input_length_is_exactly_the_fitting_boundary(void)
+{
+    static const char *const samples[] = {
+        "", "7", "A", "a", "\xE6\x97\xA5", "hello 123", "ABC\xE7\x82\xB9", "caf\xC3\xA9", "\xF0\x9F\x9A\x80", "x1y2z3"};
+    ErrorCorrectionLevel levels[] = {EC_L, EC_H};
+    for (size_t i = 0; i < ARRAY_LENGTH(samples); ++i)
+        for (size_t j = 0; j < ARRAY_LENGTH(levels); ++j)
+            assert_max_input_length_is_exact(samples[i], levels[j]);
+}
+
 void wasm_memset_writes_exactly_the_requested_number_of_bytes(void)
 {
     uint8_t buffer[4] = {9, 9, 9, 9};
@@ -397,6 +649,12 @@ int main(void)
                            TEST_FUNC(error_correction_blocks_for_version_40_h_match_the_iso_standard),
                            TEST_FUNC(encodes_pure_kanji_input_using_kanji_mode),
                            TEST_FUNC(transitions_from_alphanumeric_to_kanji_mode_when_kanji_is_encountered),
+                           TEST_FUNC(encodes_short_alphanumeric_and_kanji_input_in_byte_mode_when_cheaper),
+                           TEST_FUNC(switches_trailing_digits_to_numeric_mode_when_cheaper),
+                           TEST_FUNC(appending_a_character_never_reduces_the_required_bits),
+                           TEST_FUNC(max_input_length_of_empty_input_is_the_numeric_capacity),
+                           TEST_FUNC(max_input_length_repeats_the_last_character),
+                           TEST_FUNC(max_input_length_of_oversized_input_is_its_longest_fitting_prefix),
                            TEST_FUNC(retains_byte_mode_when_kanji_sequence_is_too_short_for_optimization),
                            TEST_FUNC(encodes_single_kanji_character_using_kanji_mode),
                            TEST_FUNC(switches_to_kanji_mode_only_when_sequence_exceeds_optimization_threshold),
@@ -421,6 +679,9 @@ int main(void)
                            TEST_FUNC(standard_payloads_do_not_trigger_eci_fallback),
                            TEST_FUNC(extended_latin_character_triggers_utf8_eci_fallback),
                            TEST_FUNC(emoji_payload_triggers_utf8_eci_fallback),
+                           TEST_FUNC(bitstream_decodes_back_to_the_input_in_every_mode),
+                           TEST_FUNC(appending_digits_past_the_limit_never_fits_again),
+                           TEST_FUNC(max_input_length_is_exactly_the_fitting_boundary),
                            TEST_FUNC(wasm_memset_writes_exactly_the_requested_number_of_bytes),
                            TEST_FUNC(massive_utf8_payload_is_rejected_without_memory_corruption)};
     RUN_TEST_SUITE("qr_code.c", qr_tests);

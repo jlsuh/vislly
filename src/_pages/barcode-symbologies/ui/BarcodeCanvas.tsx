@@ -21,7 +21,7 @@ interface BarcodeCanvasProps {
   dpr: number;
   inputText: string;
   selectedErrorCorrectionLevel: ErrorCorrectionLevel;
-  onProcessComplete: (remainingBits: number, evaluatedText: string) => void;
+  onProcessComplete: (totalCapacity: number) => void;
 }
 
 const TEXT_ENCODER = new TextEncoder();
@@ -33,25 +33,21 @@ function getSystemFont() {
   return cachedSystemFont;
 }
 
-function evaluateBarcodeText(
-  originalText: string,
+function renderBarcodeText(
+  text: string,
   barcodeWasm: BaseBarcodeWasm,
   maxInputLength: number,
-): { currentBits: number; validText: string } {
+): number {
   const inputPtr = barcodeWasm.get_data_buffer();
   const wasmMem = new Uint8Array(barcodeWasm.memory.buffer);
-  const testTextInWasm = (text: string): number => {
-    const encodedText = TEXT_ENCODER.encode(text);
-    wasmMem.set(encodedText, inputPtr);
-    wasmMem[inputPtr + encodedText.length] = 0;
-    barcodeWasm.render();
-    if (isMatrix2DBarcodeWasm(barcodeWasm)) {
-      return barcodeWasm.get_remaining_bits();
-    }
-    return (maxInputLength - text.length) * 8;
-  };
-  const currentBits = testTextInWasm(originalText);
-  return { currentBits, validText: originalText };
+  const encodedText = TEXT_ENCODER.encode(text);
+  wasmMem.set(encodedText, inputPtr);
+  wasmMem[inputPtr + encodedText.length] = 0;
+  barcodeWasm.render();
+  if (isMatrix2DBarcodeWasm(barcodeWasm)) {
+    return barcodeWasm.get_max_input_length();
+  }
+  return maxInputLength;
 }
 
 function formatBarcodeText(
@@ -108,7 +104,7 @@ function BarcodeCanvas({
     if (isMatrix2DBarcodeWasm(barcodeWasm)) {
       barcodeWasm.set_error_correction_level(+selectedErrorCorrectionLevel);
     }
-    const { currentBits, validText } = evaluateBarcodeText(
+    const totalCapacity = renderBarcodeText(
       textToRender,
       barcodeWasm,
       maxInputLength,
@@ -125,7 +121,7 @@ function BarcodeCanvas({
       width * height * 4,
     );
     ctx.putImageData(new ImageData(pixelData, width, height), 0, 0);
-    onProcessComplete(currentBits, validText);
+    onProcessComplete(totalCapacity);
   }, [
     allowedPattern,
     barcodeWasm,

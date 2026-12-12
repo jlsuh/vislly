@@ -9,7 +9,10 @@
 #define MAX_QR_INPUT_LEN 32768
 #define MAX_QR_MODULES 177
 #define MAX_SEGMENTS 4096
+#define UNREACHABLE_BITS 0x3FFFFFFF
+#define NEW_SEGMENT_FLAG 0x80
 #define QR_VERSION_COUNT 41
+#define MAX_QR_VERSION 40
 #define VERSION_CAPACITY_LEN 160
 
 #define MODULE_BASE_SIZE 4
@@ -83,10 +86,6 @@
 
 #define VERSION_GROUP_2_START 10
 #define VERSION_GROUP_3_START 27
-
-#define THRESHOLD_SWITCH_NUM_V1_9 13
-#define THRESHOLD_SWITCH_NUM_V10_26 15
-#define THRESHOLD_SWITCH_NUM_V27_40 17
 
 #define MAX_BLOCKS 81
 #define MAX_EC_CODEWORDS_PER_BLOCK 68
@@ -182,6 +181,17 @@ typedef struct {
 
 typedef bool (*MaskEvaluator)(int, int);
 
+typedef enum {
+    STATE_NUMERIC_0,
+    STATE_NUMERIC_1,
+    STATE_NUMERIC_2,
+    STATE_ALPHANUMERIC_0,
+    STATE_ALPHANUMERIC_1,
+    STATE_BYTE,
+    STATE_KANJI,
+    STATE_COUNT
+} SegmentationState;
+
 static uint8_t codeword_buffer[MAX_QR_CODEWORDS];
 static int global_bit_offset = 0;
 static uint8_t interleaved_codewords[MAX_QR_CODEWORDS];
@@ -202,6 +212,17 @@ static int module_size = 0;
 static QRSegment segments[MAX_SEGMENTS];
 static int num_segments = 0;
 
+static uint8_t segmentation_trace[MAX_QR_INPUT_LEN][STATE_COUNT];
+static int unit_offsets[MAX_QR_INPUT_LEN + 1];
+
+static char length_probe_buffer[MAX_QR_INPUT_LEN];
+static int code_point_offsets[BARCODE_BUFFER_SIZE + 1];
+
+static const int STATE_MODES[STATE_COUNT] = {
+    NUMERIC_MODE_INDICATOR,      NUMERIC_MODE_INDICATOR, NUMERIC_MODE_INDICATOR, ALPHANUMERIC_MODE_INDICATOR,
+    ALPHANUMERIC_MODE_INDICATOR, BYTE_MODE_INDICATOR,    KANJI_MODE_INDICATOR,
+};
+
 static const int EC_FORMAT_BITS[] = {1, 0, 3, 2};
 static const int FORMAT_INFO_COL[FORMAT_INFO_BITS] = {0, 1, 2, 3, 4, 5, 7, 8, 8, 8, 8, 8, 8, 8, 8};
 static const int FORMAT_INFO_ROW[FORMAT_INFO_BITS] = {8, 8, 8, 8, 8, 8, 8, 8, 7, 5, 4, 3, 2, 1, 0};
@@ -209,16 +230,6 @@ static const int PAD_PATTERN[] = {0xEC, 0x11};
 static const uint8_t PENALTY_RULE_3_PATTERN[7] = {1, 0, 1, 1, 1, 0, 1};
 
 static const char SPECIAL_ALPHANUMERIC_CHARS[] = " $%*+-./:";
-
-static const int INITIAL_THRESHOLD_ALPHA_TO_BYTE[3] = {6, 7, 8};
-static const int INITIAL_THRESHOLD_NUM_TO_BYTE[3] = {4, 4, 5};
-static const int INITIAL_THRESHOLD_NUM[3] = {7, 8, 9};
-static const int INITIAL_THRESHOLD_KANJI_TO_BYTE[3] = {5, 5, 6};
-
-static const int THRESH_SWITCH_BYTE_TO_KANJI[3] = {9, 12, 13};
-static const int THRESH_SWITCH_BYTE_TO_ALPHA[3] = {11, 15, 16};
-static const int THRESH_SWITCH_BYTE_TO_NUM_A[3] = {6, 7, 8};
-static const int THRESH_SWITCH_BYTE_TO_NUM_B[3] = {6, 8, 9};
 
 static const VersionCapacity VERSION_CAPACITIES[VERSION_CAPACITY_LEN] = {
     {1,  EC_L, 19,   1,  26,  19,  0,  0,   0  },
@@ -576,11 +587,6 @@ static inline bool is_numeric(uint8_t c)
     return c >= '0' && c <= '9';
 }
 
-static inline bool is_alpha_exclusive(uint8_t c)
-{
-    return !is_numeric(c) && -1 != char_to_alpha_value((char)c);
-}
-
 static inline bool is_valid_sjis_trailer(uint8_t b)
 {
     if (b < SJIS_TRAILER_MIN || b > SJIS_TRAILER_MAX)
@@ -600,41 +606,6 @@ static inline bool is_kanji_char(const uint8_t *data, int i, int len)
     bool is_block_1 = (val >= SJIS_KANJI_BLOCK_1_MIN && val <= SJIS_KANJI_BLOCK_1_MAX);
     bool is_block_2 = (val >= SJIS_KANJI_BLOCK_2_MIN && val <= SJIS_KANJI_BLOCK_2_MAX);
     return is_block_1 || is_block_2;
-}
-
-static inline bool is_byte_exclusive(const uint8_t *data, int i, int len)
-{
-    if (is_numeric(data[i]))
-        return false;
-    if (is_alpha_exclusive(data[i]))
-        return false;
-    if (is_kanji_char(data, i, len))
-        return false;
-    return true;
-}
-
-static inline int count_consecutive_numeric(const uint8_t *str, int start, int len)
-{
-    int count = 0;
-    while (start + count < len && is_numeric(str[start + count]))
-        ++count;
-    return count;
-}
-
-static inline int count_consecutive_alpha_exclusive(const uint8_t *str, int start, int len)
-{
-    int count = 0;
-    while (start + count < len && is_alpha_exclusive(str[start + count]))
-        ++count;
-    return count;
-}
-
-static inline int count_consecutive_kanji(const uint8_t *str, int start, int len)
-{
-    int count = 0;
-    while (is_kanji_char(str, start + (count * 2), len))
-        ++count;
-    return count;
 }
 
 static inline int get_numeric_cci_bits(int version)
@@ -702,18 +673,6 @@ static inline int numeric_get_bit_count_for_group(int group_len)
     return NUMERIC_GROUP_BITS_1;
 }
 
-static inline int numeric_get_content_bits(int len)
-{
-    int groups_of_three = len / NUMERIC_GROUP_SIZE;
-    int remaining_digits = len % NUMERIC_GROUP_SIZE;
-    int total_bits = groups_of_three * NUMERIC_GROUP_BITS_3;
-    if (2 == remaining_digits)
-        total_bits += NUMERIC_GROUP_BITS_2;
-    else if (1 == remaining_digits)
-        total_bits += NUMERIC_GROUP_BITS_1;
-    return total_bits;
-}
-
 static inline void numeric_encode_segment_data(const uint8_t *const data, int len)
 {
     for (int i = 0; i < len; i += NUMERIC_GROUP_SIZE) {
@@ -770,185 +729,140 @@ static inline void kanji_encode_segment_data(const uint8_t *data, int len)
     }
 }
 
-static inline void add_segment(int mode, int start_idx)
+static inline int get_segment_header_bits(int mode, int version)
 {
-    if (num_segments >= MAX_SEGMENTS)
-        return;
-    segments[num_segments].mode = mode;
-    segments[num_segments].start = start_idx;
-    segments[num_segments].len = 0;
-    ++num_segments;
+    return MODE_INDICATOR_BITS + get_cci_bits(mode, version);
 }
 
-static inline int get_initial_mode_for_alpha(const uint8_t *data, int len, int vg)
+static inline void relax_state(int *bits, uint8_t *trace, int state, int candidate_bits, uint8_t origin)
 {
-    int count = count_consecutive_alpha_exclusive(data, 0, len);
-    if (count >= INITIAL_THRESHOLD_ALPHA_TO_BYTE[vg - 1])
-        return ALPHANUMERIC_MODE_INDICATOR;
-    if (count < len && is_byte_exclusive(data, count, len))
-        return BYTE_MODE_INDICATOR;
-    if (count < len && is_kanji_char(data, count, len))
-        return ALPHANUMERIC_MODE_INDICATOR;
-    return ALPHANUMERIC_MODE_INDICATOR;
-}
-
-static inline int get_initial_mode_for_numeric(const uint8_t *data, int len, int vg)
-{
-    int count = count_consecutive_numeric(data, 0, len);
-    if (count >= len)
-        return NUMERIC_MODE_INDICATOR;
-    if (count < INITIAL_THRESHOLD_NUM_TO_BYTE[vg - 1] && is_byte_exclusive(data, count, len))
-        return BYTE_MODE_INDICATOR;
-    if (count < INITIAL_THRESHOLD_NUM[vg - 1] && is_alpha_exclusive(data[count]))
-        return ALPHANUMERIC_MODE_INDICATOR;
-    return NUMERIC_MODE_INDICATOR;
-}
-
-static inline bool is_numeric_or_alpha_exclusive(uint8_t c)
-{
-    return is_numeric(c) || is_alpha_exclusive(c);
-}
-
-static inline int get_initial_mode_for_kanji(const uint8_t *data, int len, int vg)
-{
-    int kanji_count = count_consecutive_kanji(data, 0, len);
-    int next_idx = kanji_count * 2;
-    if (next_idx == len)
-        return KANJI_MODE_INDICATOR;
-    if (kanji_count >= INITIAL_THRESHOLD_KANJI_TO_BYTE[vg - 1])
-        return KANJI_MODE_INDICATOR;
-    bool has_trailing_char = next_idx < len;
-    if (has_trailing_char && is_numeric_or_alpha_exclusive(data[next_idx]))
-        return KANJI_MODE_INDICATOR;
-    return BYTE_MODE_INDICATOR;
-}
-
-static inline int determine_initial_mode(const uint8_t *data, int len, int vg)
-{
-    if (is_kanji_char(data, 0, len))
-        return get_initial_mode_for_kanji(data, len, vg);
-    if (is_byte_exclusive(data, 0, len))
-        return BYTE_MODE_INDICATOR;
-    if (is_alpha_exclusive(data[0]))
-        return get_initial_mode_for_alpha(data, len, vg);
-    if (is_numeric(data[0]))
-        return get_initial_mode_for_numeric(data, len, vg);
-    return BYTE_MODE_INDICATOR;
-}
-
-static inline int get_mode_for_alpha_char(const uint8_t *data, int i, int len, int idx)
-{
-    if (count_consecutive_alpha_exclusive(data, i, len) >= THRESH_SWITCH_BYTE_TO_ALPHA[idx])
-        return ALPHANUMERIC_MODE_INDICATOR;
-    return BYTE_MODE_INDICATOR;
-}
-
-static inline int get_mode_for_numeric_char(const uint8_t *data, int i, int len, int idx)
-{
-    int num_count = count_consecutive_numeric(data, i, len);
-    bool followed_by_byte = (i + num_count < len) && is_byte_exclusive(data, i + num_count, len);
-    const int *thresh_arr = followed_by_byte ? THRESH_SWITCH_BYTE_TO_NUM_B : THRESH_SWITCH_BYTE_TO_NUM_A;
-    if (num_count >= thresh_arr[idx])
-        return NUMERIC_MODE_INDICATOR;
-    return BYTE_MODE_INDICATOR;
-}
-
-static inline int get_next_mode_from_byte(const uint8_t *data, int i, int len, int vg)
-{
-    int idx = vg - 1;
-    if (is_kanji_char(data, i, len)) {
-        if (count_consecutive_kanji(data, i, len) >= THRESH_SWITCH_BYTE_TO_KANJI[idx])
-            return KANJI_MODE_INDICATOR;
-        return BYTE_MODE_INDICATOR;
+    if (candidate_bits < bits[state]) {
+        bits[state] = candidate_bits;
+        trace[state] = origin;
     }
-    if (is_alpha_exclusive(data[i]))
-        return get_mode_for_alpha_char(data, i, len, idx);
-    if (is_numeric(data[i]))
-        return get_mode_for_numeric_char(data, i, len, idx);
-    return BYTE_MODE_INDICATOR;
 }
 
-static inline int get_next_mode_from_alpha(const uint8_t *data, int i, int len, int vg)
+static inline void relax_numeric_states(const int *previous, int *bits, uint8_t *trace, int segment_start_bits,
+                                        uint8_t segment_origin)
 {
-    if (is_kanji_char(data, i, len))
-        return KANJI_MODE_INDICATOR;
-    if (is_byte_exclusive(data, i, len))
-        return BYTE_MODE_INDICATOR;
-    if (is_numeric(data[i])) {
-        int thresh = (1 == vg)   ? THRESHOLD_SWITCH_NUM_V1_9
-                     : (2 == vg) ? THRESHOLD_SWITCH_NUM_V10_26
-                                 : THRESHOLD_SWITCH_NUM_V27_40;
-        if (count_consecutive_numeric(data, i, len) >= thresh)
-            return NUMERIC_MODE_INDICATOR;
-    }
-    return ALPHANUMERIC_MODE_INDICATOR;
+    relax_state(bits, trace, STATE_NUMERIC_1, segment_start_bits + NUMERIC_GROUP_BITS_1, segment_origin);
+    relax_state(bits, trace, STATE_NUMERIC_1, previous[STATE_NUMERIC_0] + NUMERIC_GROUP_BITS_1, STATE_NUMERIC_0);
+    relax_state(bits, trace, STATE_NUMERIC_2, previous[STATE_NUMERIC_1] + NUMERIC_GROUP_BITS_2 - NUMERIC_GROUP_BITS_1,
+                STATE_NUMERIC_1);
+    relax_state(bits, trace, STATE_NUMERIC_0, previous[STATE_NUMERIC_2] + NUMERIC_GROUP_BITS_3 - NUMERIC_GROUP_BITS_2,
+                STATE_NUMERIC_2);
 }
 
-static inline int get_next_mode_from_num(const uint8_t *data, int i, int len)
+static inline void relax_alphanumeric_states(const int *previous, int *bits, uint8_t *trace, int segment_start_bits,
+                                             uint8_t segment_origin)
 {
-    if (is_kanji_char(data, i, len))
-        return KANJI_MODE_INDICATOR;
-    if (is_byte_exclusive(data, i, len))
-        return BYTE_MODE_INDICATOR;
-    if (is_alpha_exclusive(data[i]))
-        return ALPHANUMERIC_MODE_INDICATOR;
-    return NUMERIC_MODE_INDICATOR;
+    relax_state(bits, trace, STATE_ALPHANUMERIC_1, segment_start_bits + ALPHA_SINGLE_BITS, segment_origin);
+    relax_state(bits, trace, STATE_ALPHANUMERIC_1, previous[STATE_ALPHANUMERIC_0] + ALPHA_SINGLE_BITS,
+                STATE_ALPHANUMERIC_0);
+    relax_state(bits, trace, STATE_ALPHANUMERIC_0, previous[STATE_ALPHANUMERIC_1] + ALPHA_PAIR_BITS - ALPHA_SINGLE_BITS,
+                STATE_ALPHANUMERIC_1);
 }
 
-static inline int get_next_mode_from_kanji(const uint8_t *data, int i, int len)
+static inline int find_cheapest_state(const int *bits)
 {
-    if (is_kanji_char(data, i, len))
-        return KANJI_MODE_INDICATOR;
-    if (is_byte_exclusive(data, i, len))
-        return BYTE_MODE_INDICATOR;
-    if (is_alpha_exclusive(data[i]))
-        return ALPHANUMERIC_MODE_INDICATOR;
-    return NUMERIC_MODE_INDICATOR;
+    int cheapest = 0;
+    for (int state = 1; state < STATE_COUNT; ++state)
+        if (bits[state] < bits[cheapest])
+            cheapest = state;
+    return cheapest;
 }
 
-static inline void segment_data(const uint8_t *data, int len, int vg)
+static inline int get_segment_length(int mode, int first_unit, int last_unit)
+{
+    if (BYTE_MODE_INDICATOR == mode)
+        return unit_offsets[last_unit + 1] - unit_offsets[first_unit];
+    return (last_unit - first_unit) + 1;
+}
+
+static inline void rebuild_segments(int unit_count, int final_state)
 {
     num_segments = 0;
-    int current_mode = determine_initial_mode(data, len, vg);
-    add_segment(current_mode, 0);
-    for (int i = 0; i < len;) {
-        int next_mode = current_mode;
-        if (BYTE_MODE_INDICATOR == current_mode)
-            next_mode = get_next_mode_from_byte(data, i, len, vg);
-        else if (ALPHANUMERIC_MODE_INDICATOR == current_mode)
-            next_mode = get_next_mode_from_alpha(data, i, len, vg);
-        else if (NUMERIC_MODE_INDICATOR == current_mode)
-            next_mode = get_next_mode_from_num(data, i, len);
-        else if (KANJI_MODE_INDICATOR == current_mode)
-            next_mode = get_next_mode_from_kanji(data, i, len);
-        if (next_mode != current_mode) {
-            current_mode = next_mode;
-            add_segment(current_mode, i);
+    int state = final_state;
+    int last_unit = unit_count - 1;
+    for (int unit = unit_count - 1; unit >= 0; --unit) {
+        uint8_t origin = segmentation_trace[unit][state];
+        if (0 == (origin & NEW_SEGMENT_FLAG)) {
+            state = origin;
+            continue;
         }
-        int step = (KANJI_MODE_INDICATOR == current_mode) ? 2 : 1;
-        ++segments[num_segments - 1].len;
-        i += step;
+        if (num_segments >= MAX_SEGMENTS)
+            return;
+        int mode = STATE_MODES[state];
+        segments[num_segments].mode = mode;
+        segments[num_segments].start = unit_offsets[unit];
+        segments[num_segments].len = get_segment_length(mode, unit, last_unit);
+        ++num_segments;
+        state = origin & (uint8_t)~NEW_SEGMENT_FLAG;
+        last_unit = unit - 1;
+    }
+    for (int left = 0, right = num_segments - 1; left < right; ++left, --right) {
+        QRSegment swapped = segments[left];
+        segments[left] = segments[right];
+        segments[right] = swapped;
     }
 }
 
-static inline int calculate_total_bits(int version)
+static inline int segment_optimally(const uint8_t *data, int len, int version, bool rebuild)
 {
-    int total = 0;
-    if (requires_utf8_eci)
-        total += MODE_INDICATOR_BITS + ECI_DESIGNATOR_BITS;
-    for (int i = 0; i < num_segments; ++i) {
-        total += MODE_INDICATOR_BITS;
-        total += get_cci_bits(segments[i].mode, version);
-        if (NUMERIC_MODE_INDICATOR == segments[i].mode)
-            total += numeric_get_content_bits(segments[i].len);
-        else if (ALPHANUMERIC_MODE_INDICATOR == segments[i].mode)
-            total += ((segments[i].len / 2) * ALPHA_PAIR_BITS) + ((segments[i].len % 2) * ALPHA_SINGLE_BITS);
-        else if (KANJI_MODE_INDICATOR == segments[i].mode)
-            total += segments[i].len * KANJI_BITS_PER_CHAR;
-        else
-            total += segments[i].len * BITS_PER_BYTE;
+    int bits[STATE_COUNT];
+    for (int state = 0; state < STATE_COUNT; ++state)
+        bits[state] = UNREACHABLE_BITS;
+    int cheapest_bits = 0;
+    uint8_t cheapest_origin = STATE_COUNT;
+    int unit_count = 0;
+    for (int i = 0; i < len && unit_count < MAX_QR_INPUT_LEN;) {
+        bool is_kanji = is_kanji_char(data, i, len);
+        int unit_len = is_kanji ? 2 : 1;
+        int next_bits[STATE_COUNT];
+        uint8_t *trace = segmentation_trace[unit_count];
+        for (int state = 0; state < STATE_COUNT; ++state)
+            next_bits[state] = UNREACHABLE_BITS;
+        uint8_t segment_origin = (uint8_t)(cheapest_origin | NEW_SEGMENT_FLAG);
+        if (!is_kanji && is_numeric(data[i]))
+            relax_numeric_states(bits, next_bits, trace,
+                                 cheapest_bits + get_segment_header_bits(NUMERIC_MODE_INDICATOR, version),
+                                 segment_origin);
+        if (!is_kanji && -1 != char_to_alpha_value((char)data[i]))
+            relax_alphanumeric_states(bits, next_bits, trace,
+                                      cheapest_bits + get_segment_header_bits(ALPHANUMERIC_MODE_INDICATOR, version),
+                                      segment_origin);
+        int byte_bits = unit_len * BITS_PER_BYTE;
+        relax_state(next_bits, trace, STATE_BYTE,
+                    cheapest_bits + get_segment_header_bits(BYTE_MODE_INDICATOR, version) + byte_bits, segment_origin);
+        relax_state(next_bits, trace, STATE_BYTE, bits[STATE_BYTE] + byte_bits, STATE_BYTE);
+        if (is_kanji) {
+            relax_state(next_bits, trace, STATE_KANJI,
+                        cheapest_bits + get_segment_header_bits(KANJI_MODE_INDICATOR, version) + KANJI_BITS_PER_CHAR,
+                        segment_origin);
+            relax_state(next_bits, trace, STATE_KANJI, bits[STATE_KANJI] + KANJI_BITS_PER_CHAR, STATE_KANJI);
+        }
+        for (int state = 0; state < STATE_COUNT; ++state)
+            bits[state] = next_bits[state];
+        int cheapest_state = find_cheapest_state(bits);
+        cheapest_bits = bits[cheapest_state];
+        cheapest_origin = (uint8_t)cheapest_state;
+        unit_offsets[unit_count] = i;
+        ++unit_count;
+        i += unit_len;
     }
-    return total;
+    unit_offsets[unit_count] = len;
+    if (rebuild) {
+        num_segments = 0;
+        if (unit_count > 0)
+            rebuild_segments(unit_count, cheapest_origin);
+    }
+    return cheapest_bits;
+}
+
+static inline int calculate_total_bits(const uint8_t *data, int len, int version, bool rebuild)
+{
+    int eci_bits = requires_utf8_eci ? MODE_INDICATOR_BITS + ECI_DESIGNATOR_BITS : 0;
+    return eci_bits + segment_optimally(data, len, version, rebuild);
 }
 
 static inline const VersionCapacity *determine_version_and_segment(const uint8_t *data, int len,
@@ -957,12 +871,11 @@ static inline const VersionCapacity *determine_version_and_segment(const uint8_t
     for (int i = 0; i < VERSION_CAPACITY_LEN; ++i) {
         if (VERSION_CAPACITIES[i].ec_level == target_ec_level) {
             int version = VERSION_CAPACITIES[i].version;
-            int version_group = (version < VERSION_GROUP_2_START) ? 1 : ((version < VERSION_GROUP_3_START) ? 2 : 3);
-            segment_data(data, len, version_group);
-            int total_bits = calculate_total_bits(version);
             int capacity_bits = VERSION_CAPACITIES[i].data_codewords * BITS_PER_BYTE;
-            if (total_bits <= capacity_bits)
+            if (calculate_total_bits(data, len, version, false) <= capacity_bits) {
+                calculate_total_bits(data, len, version, true);
                 return &VERSION_CAPACITIES[i];
+            }
         }
     }
     return NULL;
@@ -1825,8 +1738,7 @@ void set_error_correction_level(int level)
         error_correction_level = (ErrorCorrectionLevel)level;
 }
 
-WASM_EXPORT("get_remaining_bits")
-int get_remaining_bits(void)
+static inline int calculate_remaining_bits(void)
 {
     int max_codewords = 0;
     for (int i = VERSION_CAPACITY_LEN - 1; i >= 0; --i) {
@@ -1836,9 +1748,113 @@ int get_remaining_bits(void)
         }
     }
     int max_bits = max_codewords * BITS_PER_BYTE;
-    int current_v40_bits = calculate_total_bits(40);
-    int remaining_bits = max_bits - current_v40_bits;
-    return remaining_bits;
+    return max_bits - calculate_total_bits(processed_data, processed_data_len, MAX_QR_VERSION, false);
+}
+
+static inline bool fits_largest_version(const char *utf8_str)
+{
+    prepare_qr_data(utf8_str);
+    return calculate_remaining_bits() >= 0;
+}
+
+static inline int count_utf16_units(int utf8_len)
+{
+    return (4 == utf8_len) ? 2 : 1;
+}
+
+static inline bool fits_with_repeated_unit(int input_len, const char *unit, int unit_len, int repetitions)
+{
+    int total_len = input_len + (unit_len * repetitions);
+    if (total_len >= MAX_QR_INPUT_LEN)
+        return false;
+    for (int i = 0; i < repetitions; ++i)
+        for (int j = 0; j < unit_len; ++j)
+            length_probe_buffer[input_len + (i * unit_len) + j] = unit[j];
+    length_probe_buffer[total_len] = NULL_TERMINATOR;
+    return fits_largest_version(length_probe_buffer);
+}
+
+static inline int find_max_repetitions(int input_len, const char *unit, int unit_len)
+{
+    int fitting = 0;
+    int exceeding = 1;
+    while (fits_with_repeated_unit(input_len, unit, unit_len, exceeding)) {
+        fitting = exceeding;
+        exceeding *= 2;
+    }
+    while (exceeding - fitting > 1) {
+        int middle = fitting + ((exceeding - fitting) / 2);
+        if (fits_with_repeated_unit(input_len, unit, unit_len, middle))
+            fitting = middle;
+        else
+            exceeding = middle;
+    }
+    return fitting;
+}
+
+static inline int index_code_points(const char *utf8_str, int utf8_len)
+{
+    int count = 0;
+    for (int i = 0; i < utf8_len;) {
+        code_point_offsets[count++] = i;
+        uint32_t ignored_code_point = 0;
+        decode_utf8(utf8_str, &i, &ignored_code_point);
+    }
+    code_point_offsets[count] = utf8_len;
+    return count;
+}
+
+static inline int count_utf16_units_until(int code_point_count)
+{
+    int units = 0;
+    for (int i = 0; i < code_point_count; ++i)
+        units += count_utf16_units(code_point_offsets[i + 1] - code_point_offsets[i]);
+    return units;
+}
+
+static inline bool prefix_fits(const char *utf8_str, int code_point_count)
+{
+    int prefix_len = code_point_offsets[code_point_count];
+    for (int i = 0; i < prefix_len; ++i)
+        length_probe_buffer[i] = utf8_str[i];
+    length_probe_buffer[prefix_len] = NULL_TERMINATOR;
+    return fits_largest_version(length_probe_buffer);
+}
+
+static inline int find_longest_fitting_prefix(const char *utf8_str, int code_point_count)
+{
+    int fitting = 0;
+    int exceeding = code_point_count;
+    while (exceeding - fitting > 1) {
+        int middle = fitting + ((exceeding - fitting) / 2);
+        if (prefix_fits(utf8_str, middle))
+            fitting = middle;
+        else
+            exceeding = middle;
+    }
+    return fitting;
+}
+
+WASM_EXPORT("get_max_input_length")
+int get_max_input_length(void)
+{
+    const char *input = get_data_buffer();
+    int input_len = wasm_strlen(input);
+    int code_point_count = index_code_points(input, input_len);
+    int input_utf16_units = count_utf16_units_until(code_point_count);
+    if (!fits_largest_version(input)) {
+        int fitting_code_points = find_longest_fitting_prefix(input, code_point_count);
+        return count_utf16_units_until(fitting_code_points);
+    }
+    const char *unit = "0";
+    int unit_len = 1;
+    if (code_point_count > 0) {
+        unit = input + code_point_offsets[code_point_count - 1];
+        unit_len = input_len - code_point_offsets[code_point_count - 1];
+    }
+    for (int i = 0; i < input_len; ++i)
+        length_probe_buffer[i] = input[i];
+    return input_utf16_units + (find_max_repetitions(input_len, unit, unit_len) * count_utf16_units(unit_len));
 }
 
 void render(void)
