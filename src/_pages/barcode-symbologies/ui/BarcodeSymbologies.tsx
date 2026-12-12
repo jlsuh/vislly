@@ -332,7 +332,7 @@ function BarcodeSymbologies(): JSX.Element {
         via WebAssembly.{' '}
         <a
           className={styles.link}
-          href="https://github.com/jlsuh/vislly/tree/dev/src/entities/barcode-symbologies/lib"
+          href="https://github.com/jlsuh/vislly/tree/dev/src/_pages/barcode-symbologies/lib"
           rel="noopener noreferrer"
           target="_blank"
         >

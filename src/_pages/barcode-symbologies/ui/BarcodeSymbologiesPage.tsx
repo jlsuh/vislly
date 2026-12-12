@@ -1,5 +1,5 @@
 import type { JSX } from 'react';
-import BarcodeSymbologies from '@/entities/barcode-symbologies/ui/BarcodeSymbologies';
+import BarcodeSymbologies from './BarcodeSymbologies.tsx';
 import styles from './barcode-symbologies-page.module.css';
 
 function BarcodeSymbologiesPage(): JSX.Element {

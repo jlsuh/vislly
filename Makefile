@@ -3,7 +3,7 @@ CC := clang
 C_STD := -std=c23
 CFLAGS := $(C_STD) -O3 -Wall -Wextra -Wpedantic -Wconversion
 WASMFLAGS := --target=wasm32 -flto -nostdlib -mbulk-memory -Wl,--no-entry -Wl,--lto-O3
-BARCODE_LIB_DIR := src/entities/barcode-symbologies/lib
+BARCODE_LIB_DIR := src/_pages/barcode-symbologies/lib
 SHARED_GRAPHICS_DIR := src/shared/lib/graphics
 GRAPHICS_SRC := $(SHARED_GRAPHICS_DIR)/graphics.c
 GRAPHICS_WASM := public/wasm/graphics.wasm

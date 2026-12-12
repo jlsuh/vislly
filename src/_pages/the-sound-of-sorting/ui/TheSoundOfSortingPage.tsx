@@ -1,5 +1,5 @@
 import type { JSX } from 'react';
-import TheSoundOfSorting from '@/entities/the-sound-of-sorting/ui/TheSoundOfSorting';
+import TheSoundOfSorting from './TheSoundOfSorting.tsx';
 import styles from './the-sound-of-sorting-page.module.css';
 
 function TheSoundOfSortingPage(): JSX.Element {

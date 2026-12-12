@@ -1,5 +1,5 @@
 import type { JSX } from 'react';
-import BrownianMotion from '@/entities/brownian-motion/ui/BrownianMotion';
+import BrownianMotion from './BrownianMotion.tsx';
 import styles from './brownian-motion-page.module.css';
 
 function BrownianMotionPage(): JSX.Element {

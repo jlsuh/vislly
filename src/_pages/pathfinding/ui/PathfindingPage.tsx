@@ -1,5 +1,5 @@
 import type { JSX } from 'react';
-import Pathfinding from '@/entities/pathfinding/ui/Pathfinding.tsx';
+import Pathfinding from './Pathfinding.tsx';
 import styles from './pathfinding-page.module.css';
 
 function PathfindingPage(): JSX.Element {
