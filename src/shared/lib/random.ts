@@ -1,4 +1,4 @@
-import { integerRange } from './array.ts';
+import { integerRange } from './collections/index.ts';
 
 function composeRandomAngle(): number {
   return Math.random() * 2 * Math.PI;

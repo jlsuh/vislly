@@ -5,7 +5,6 @@ const config: Config<Rule[]> = defineConfig([
   ...fsd.configs.recommended,
   {
     rules: {
-      'fsd/shared-lib-grouping': 'off',
       'fsd/typo-in-layer-name': 'off',
     },
   },

@@ -1,5 +1,5 @@
 import type { ReadonlyDeep } from 'type-fest';
-import { integerRange } from '@/shared/lib/array';
+import { integerRange } from '@/shared/lib/collections';
 import {
   composeFisherYatesIntegerRangeShuffle,
   fisherYatesShuffle,

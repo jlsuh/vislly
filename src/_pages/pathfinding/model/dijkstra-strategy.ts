@@ -1,4 +1,4 @@
-import { PriorityQueue } from '@/shared/lib/priority-queue.ts';
+import { PriorityQueue } from '@/shared/lib/collections';
 import { PathfindingStrategy } from './pathfinding-strategy';
 import type { Vertex } from './vertex';
 

@@ -1,5 +1,5 @@
 import type { ReadonlyDeep } from 'type-fest';
-import { keysFromObject } from '@/shared/lib/array.ts';
+import { keysFromObject } from '@/shared/lib/collections';
 import { fetchWasmModule } from '@/shared/lib/wasm.ts';
 import { BarcodeType } from '../model/barcode-symbologies.ts';
 

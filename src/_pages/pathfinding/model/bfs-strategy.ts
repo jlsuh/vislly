@@ -1,4 +1,4 @@
-import { Queue } from '@/shared/lib/queue.ts';
+import { Queue } from '@/shared/lib/collections';
 import { PathfindingStrategy } from './pathfinding-strategy.ts';
 import type { Vertex } from './vertex.ts';
 
