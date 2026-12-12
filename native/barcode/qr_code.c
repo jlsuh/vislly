@@ -594,6 +594,13 @@ static inline bool is_valid_sjis_trailer(uint8_t b)
     return SJIS_TRAILER_INVALID != b;
 }
 
+static inline bool is_sjis_kanji_value(uint16_t sjis)
+{
+    bool is_block_1 = (sjis >= SJIS_KANJI_BLOCK_1_MIN && sjis <= SJIS_KANJI_BLOCK_1_MAX);
+    bool is_block_2 = (sjis >= SJIS_KANJI_BLOCK_2_MIN && sjis <= SJIS_KANJI_BLOCK_2_MAX);
+    return is_block_1 || is_block_2;
+}
+
 static inline bool is_kanji_char(const uint8_t *data, int i, int len)
 {
     if (!kanji_mode_enabled || i + 1 >= len)
@@ -602,10 +609,7 @@ static inline bool is_kanji_char(const uint8_t *data, int i, int len)
     uint8_t trail_byte = data[i + 1];
     if (!is_valid_sjis_trailer(trail_byte))
         return false;
-    uint16_t val = (uint16_t)((lead_byte << 8) | trail_byte);
-    bool is_block_1 = (val >= SJIS_KANJI_BLOCK_1_MIN && val <= SJIS_KANJI_BLOCK_1_MAX);
-    bool is_block_2 = (val >= SJIS_KANJI_BLOCK_2_MIN && val <= SJIS_KANJI_BLOCK_2_MAX);
-    return is_block_1 || is_block_2;
+    return is_sjis_kanji_value((uint16_t)((lead_byte << 8) | trail_byte));
 }
 
 static inline int get_numeric_cci_bits(int version)
@@ -1624,15 +1628,11 @@ static inline int encode_unicode_to_sjis_bytes(uint32_t unicode_code_point, uint
         return 1;
     }
     uint16_t sjis = unicode_to_sjis(unicode_code_point);
-    if (0 == sjis)
+    if (!is_sjis_kanji_value(sjis))
         return 0;
-    if (sjis > LSB_MASK) {
-        output_buffer[0] = (uint8_t)((sjis >> 8) & LSB_MASK);
-        output_buffer[1] = (uint8_t)(sjis & LSB_MASK);
-        return 2;
-    }
-    output_buffer[0] = (uint8_t)(sjis & LSB_MASK);
-    return 1;
+    output_buffer[0] = (uint8_t)((sjis >> 8) & LSB_MASK);
+    output_buffer[1] = (uint8_t)(sjis & LSB_MASK);
+    return 2;
 }
 
 static inline void fallback_to_raw_utf8(const char *utf8_str)

@@ -423,6 +423,23 @@ void extended_latin_character_triggers_utf8_eci_fallback(void)
     ASSERT_TRUE(requires_utf8_eci);
 }
 
+void halfwidth_katakana_triggers_utf8_eci_fallback(void)
+{
+    qr_data = "\xEF\xBD\xB1";
+    prepare_qr_data(qr_data);
+    ASSERT_TRUE(requires_utf8_eci);
+}
+
+void characters_remapped_to_ascii_bytes_trigger_utf8_eci_fallback(void)
+{
+    qr_data = "\xC2\xA5";
+    prepare_qr_data(qr_data);
+    ASSERT_TRUE(requires_utf8_eci);
+    qr_data = "\xE2\x80\xBE";
+    prepare_qr_data(qr_data);
+    ASSERT_TRUE(requires_utf8_eci);
+}
+
 void emoji_payload_triggers_utf8_eci_fallback(void)
 {
     qr_data = "Hello \xF0\x9F\x9A\x80";
@@ -678,6 +695,8 @@ int main(void)
                            TEST_FUNC(utf8_eci_fallback_applies_capacity_penalty_at_boundary),
                            TEST_FUNC(standard_payloads_do_not_trigger_eci_fallback),
                            TEST_FUNC(extended_latin_character_triggers_utf8_eci_fallback),
+                           TEST_FUNC(halfwidth_katakana_triggers_utf8_eci_fallback),
+                           TEST_FUNC(characters_remapped_to_ascii_bytes_trigger_utf8_eci_fallback),
                            TEST_FUNC(emoji_payload_triggers_utf8_eci_fallback),
                            TEST_FUNC(bitstream_decodes_back_to_the_input_in_every_mode),
                            TEST_FUNC(appending_digits_past_the_limit_never_fits_again),
