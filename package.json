@@ -7,7 +7,7 @@
     "biome:ci": "biome ci .",
     "biome:format": "biome check --write --unsafe .",
     "biome:migrate": "biome migrate --write",
-    "build": "bun clean && tsc --runExternalCode && bun depc:report && next build --turbopack",
+    "build": "bun clean && tsc --runExternalCode && bun depc:report && bun steiger && next build --turbopack",
     "clean": "rm -rf ./out/ ./.next/",
     "depc:ci": "bun depc:report && bun depc:metrics && bun depc:gen",
     "depc:gen": "depcruise . -I '^src|^app' -T dot | dot -T svg | depcruise-wrap-stream-in-html > ./dependency-graph.html",
@@ -21,6 +21,7 @@
     "o:r": "bun outdated -r",
     "serve": "time bun run build && serve ./out",
     "start": "next start",
+    "steiger": "steiger ./src",
     "u:i": "bun update -i"
   },
   "dependencies": {
@@ -30,12 +31,14 @@
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.10",
+    "@feature-sliced/steiger-plugin": "0.8.2",
     "@types/node": "26.6.12",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "css-modules-content-mapper": "0.6.0",
     "dependency-cruiser": "18.9.1",
     "serve": "14.2.8",
+    "steiger": "0.10.0",
     "type-fest": "6.0.3",
     "typescript": "7.1.1-rc"
   }
