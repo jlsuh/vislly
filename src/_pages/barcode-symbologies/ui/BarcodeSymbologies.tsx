@@ -264,7 +264,7 @@ function BarcodeSymbologies(): JSX.Element {
         link.download = `${currentSymbology.value}.${selectedFormat.value}`;
         document.body.appendChild(link);
         link.click();
-        document.body.removeChild(link);
+        link.remove();
         URL.revokeObjectURL(url);
       },
       `image/${selectedFormat.value}`,
