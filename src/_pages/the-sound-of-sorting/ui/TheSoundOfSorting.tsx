@@ -105,7 +105,7 @@ function draw({
       : physicalBarWidth + 0.5;
     const yi = 0;
     const yf = (arrayRef.current[i] * height) / maxRange;
-    ctx.fillStyle = activeHighlightsRef.current.get(i) || WHITE;
+    ctx.fillStyle = activeHighlightsRef.current.get(i) ?? WHITE;
     ctx.beginPath();
     ctx.rect(xi, yi, xf, yf);
     ctx.fill();

@@ -29,9 +29,7 @@ const TEXT_ENCODER = new TextEncoder();
 let cachedSystemFont: RasterizedFont | null = null;
 
 function getSystemFont() {
-  if (cachedSystemFont === null) {
-    cachedSystemFont = rasterizeSystemFont(DEFAULT_FONT);
-  }
+  cachedSystemFont ??= rasterizeSystemFont(DEFAULT_FONT);
   return cachedSystemFont;
 }
 
