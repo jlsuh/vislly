@@ -7,8 +7,8 @@ import {
   useSyncExternalStore,
 } from 'react';
 import useSystemAppearance from '@/shared/lib/useSystemAppearance';
-import { THEME_VALUES, Theme } from '../config/theme.ts';
 import ThemeContext from './ThemeContext.tsx';
+import { THEME_VALUES, Theme } from './theme.ts';
 
 const DATA_THEME = 'data-theme';
 const STORAGE = 'storage';

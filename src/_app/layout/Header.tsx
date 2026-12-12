@@ -1,7 +1,7 @@
 import type { JSX } from 'react';
 import { BrandLogo } from '@/shared/ui/BrandLogo';
 import { GithubIconButton } from '@/shared/ui/GithubButton';
-import ThemeSelect from '../ui/ThemeSelect/ThemeSelect.tsx';
+import ThemeSelect from '../theme/ThemeSelect.tsx';
 import styles from './header.module.css';
 
 function Header(): JSX.Element {

@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import type { JSX, PropsWithChildren } from 'react';
-import ThemeProvider from '../providers/ThemeProvider.tsx';
 import '../styles/entry.css';
+import ThemeProvider from '../theme/ThemeProvider.tsx';
 import App from './App.tsx';
 
 const metadata: Metadata = {

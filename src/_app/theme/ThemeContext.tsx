@@ -1,5 +1,5 @@
 import { type Context, createContext } from 'react';
-import { Theme } from '../config/theme.ts';
+import { Theme } from './theme.ts';
 
 type ThemeContextType = {
   currentThemeValue: Theme['value'];

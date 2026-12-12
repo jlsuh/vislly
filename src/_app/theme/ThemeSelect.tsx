@@ -2,8 +2,8 @@
 
 import { type JSX, use } from 'react';
 import { IconButton } from '@/shared/ui/IconButton';
-import { Theme } from './../../config/theme.ts';
-import ThemeContext from './../../providers/ThemeContext.tsx';
+import ThemeContext from './ThemeContext.tsx';
+import { Theme } from './theme.ts';
 
 function ThemeSelect(): JSX.Element {
   const { toggleTheme, currentThemeValue } = use(ThemeContext);
