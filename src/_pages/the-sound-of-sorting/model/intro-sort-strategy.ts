@@ -6,8 +6,8 @@ import { SwapInsertionSortStrategy } from './swap-insertion-sort-strategy.ts';
 const INSERTION_SORT_THRESHOLD = 16;
 
 class IntroSortStrategy extends LomutoPartitionQuickSortStrategy {
-  private heapSortStrategy = new HeapSortStrategy();
-  private swapInsertionSortStrategy = new SwapInsertionSortStrategy();
+  private readonly heapSortStrategy = new HeapSortStrategy();
+  private readonly swapInsertionSortStrategy = new SwapInsertionSortStrategy();
 
   public override *generator({
     array,

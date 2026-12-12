@@ -2,8 +2,8 @@ import { composeRandomAngle, xoshiro128ss } from '@/shared/lib/random.ts';
 import { Vector2 } from '@/shared/lib/vector2.ts';
 
 class PerlinNoise {
-  private gradients: Record<`${number},${number}`, Vector2> = {};
-  private smoothingFunction = this.perlinQuinticSmoothstep;
+  private readonly gradients: Record<`${number},${number}`, Vector2> = {};
+  private readonly smoothingFunction = this.perlinQuinticSmoothstep;
 
   private dotGrid(x: number, y: number, ix: number, iy: number): number {
     const d = new Vector2(x - ix, y - iy);

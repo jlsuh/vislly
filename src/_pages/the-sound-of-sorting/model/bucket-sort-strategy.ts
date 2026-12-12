@@ -11,7 +11,7 @@ import { SwapInsertionSortStrategy } from './swap-insertion-sort-strategy.ts';
 const ITEMS_PER_BUCKET = 4;
 
 class BucketSortStrategy extends SortingStrategy {
-  private swapInsertionSortStrategy = new SwapInsertionSortStrategy();
+  private readonly swapInsertionSortStrategy = new SwapInsertionSortStrategy();
 
   public override *generator({
     array,

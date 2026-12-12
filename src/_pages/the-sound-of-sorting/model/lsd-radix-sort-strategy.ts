@@ -3,7 +3,7 @@ import { RadixSortStrategy } from './radix-sort-strategy.ts';
 import type { SortingStrategyYield } from './sorting-strategy.ts';
 
 class LsdRadixSortStrategy extends RadixSortStrategy {
-  private countingSortStrategy = new CountingSortStrategy();
+  private readonly countingSortStrategy = new CountingSortStrategy();
 
   public override *generator({
     array,
