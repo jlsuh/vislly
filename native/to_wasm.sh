@@ -1,15 +1,14 @@
 #!/usr/bin/env bash
 set -e
 
-PROJECT_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-OUT_DIR="$PROJECT_ROOT/public/wasm"
+OUT_DIR="${OUT_DIR:-}"
 CC="${CC:-clang}"
 CFLAGS="${CFLAGS:-}"
 WASMFLAGS="${WASMFLAGS:-}"
 SOURCES=("$@")
 
-if [[ ${#SOURCES[@]} -eq 0 ]]; then
-    echo "Usage: ./to_wasm.sh <source_file_1> [source_file_2 ...]"
+if [[ -z "$OUT_DIR" || ${#SOURCES[@]} -eq 0 ]]; then
+    echo "Usage: OUT_DIR=<dir> ./to_wasm.sh <source_file_1> [source_file_2 ...]"
     exit 1
 fi
 
@@ -44,4 +43,4 @@ echo "Compiling $FILENAME"
 
 "$CC" "${FLAGS[@]}" -o "$OUT_WASM" "${SOURCES[@]}"
 
-echo -e "Built: ${OUT_WASM#"$PROJECT_ROOT"/}\n"
+echo -e "Built: $OUT_WASM\n"

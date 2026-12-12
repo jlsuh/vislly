@@ -22,7 +22,9 @@
     "serve": "time bun run build && serve ./out",
     "start": "next start",
     "steiger": "steiger ./src",
-    "u:i": "bun update -i"
+    "u:i": "bun update -i",
+    "wasm": "make -C native bar",
+    "wasm:test": "make -C native qrtest"
   },
   "dependencies": {
     "next": "16.5.1",
