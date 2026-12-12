@@ -1,9 +1,9 @@
 2:"$Sreact.fragment"
-3:"/vislly/_next/static/chunks/1xq6_34vbrxc-.js"
+3:"/vislly/_next/static/chunks/1m3g34vx-45rv.js"
 4:I[39756,["$3"],"default"]
 5:I[37457,["$3"],"default"]
-a:"/vislly/_next/static/chunks/0ht_yl75-59zq.js"
-b:I[42459,["$3","$a"],"default"]
+a:"/vislly/_next/static/chunks/0fvzz3fbbnlw_.js"
+b:I[48572,["$3","$a"],"default"]
 c:I[97367,["$3"],"OutletBoundary"]
 d:"$Sreact.suspense"
 10:"ViewportBoundary"
@@ -11,14 +11,14 @@ d:"$Sreact.suspense"
 12:"MetadataBoundary"
 13:I[97367,["$3"],"$12"]
 14:I[27201,["$3"],"IconMark"]
-:HL["/vislly/_next/static/chunks/11nu695temn76.css","style"]
-:HL["/vislly/_next/static/chunks/3djut47wn18q6.css","style"]
+:HL["/vislly/_next/static/chunks/3zmcvi71gexha.css","style"]
+:HL["/vislly/_next/static/chunks/0v4gu8_977709.css","style"]
 7:X
 7:C
 8:X
-9:[["children",{"s":"__PAGE__","h":160,"d":{"r":["$","$2","c",{"children":[["$","article",null,{"className":"CujqpW_barcodeSymbologiesArticle","children":[["$","h1",null,{"children":"Barcode Symbologies"}],["$","$Lb",null,{}]]}],[["$","link","0",{"rel":"stylesheet","href":"/vislly/_next/static/chunks/11nu695temn76.css","precedence":"next"}],["$","link","1",{"rel":"stylesheet","href":"/vislly/_next/static/chunks/3djut47wn18q6.css","precedence":"next"}],["$","script","script-0",{"src":"/vislly/_next/static/chunks/0ht_yl75-59zq.js","async":true}]],["$","$Lc",null,{"children":["$","$d",null,{"name":"Next.MetadataOutlet","children":"$@e"}]}]]}],"p":"$@f","v":null,"s":"$8"}}]]
+9:[["children",{"s":"__PAGE__","h":160,"d":{"r":["$","$2","c",{"children":[["$","article",null,{"className":"SDlJna_barcodeSymbologiesArticle","children":[["$","h1",null,{"children":"Barcode Symbologies"}],["$","$Lb",null,{}]]}],[["$","link","0",{"rel":"stylesheet","href":"/vislly/_next/static/chunks/3zmcvi71gexha.css","precedence":"next"}],["$","link","1",{"rel":"stylesheet","href":"/vislly/_next/static/chunks/0v4gu8_977709.css","precedence":"next"}],["$","script","script-0",{"src":"/vislly/_next/static/chunks/0fvzz3fbbnlw_.js","async":true}]],["$","$Lc",null,{"children":["$","$d",null,{"name":"Next.MetadataOutlet","children":"$@e"}]}]]}],"p":"$@f","v":null,"s":"$8"}}]]
 1:[["children",{"s":"barcode-symbologies","h":64,"d":{"r":["$","$2","c",{"children":[null,["$","$L4",null,{"parallelRouterKey":"children","template":["$","$L5",null,{}]}]]}],"p":"$@6","v":"$7","s":"$8"},"c":"$Q9"}]]
-0:{"t":{"t":{"s":"","h":16,"c":"$Q1"},"h":{"r":["$","$2","h",{"children":[null,["$","$L11",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}]]}],["$","$L13",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$d",null,{"name":"Next.Metadata","children":[["$","title","0",{"children":"Vislly"}],["$","link","1",{"rel":"icon","href":"/vislly/favicon-dark.svg","media":"(prefers-color-scheme: dark)"}],["$","link","2",{"rel":"icon","href":"/vislly/favicon-light.svg","media":"(prefers-color-scheme: light)"}],["$","$L14","3",{}]]}]}],null]}],null]}],"p":"$@15","v":null,"s":"$8"}},"u":"$@16","b":"Wy00g9ZLWbLx5GFv2NtGN"}
+0:{"t":{"t":{"s":"","h":16,"c":"$Q1"},"h":{"r":["$","$2","h",{"children":[null,["$","$L11",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}]]}],["$","$L13",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$d",null,{"name":"Next.Metadata","children":[["$","title","0",{"children":"Vislly"}],["$","link","1",{"rel":"icon","href":"/vislly/favicon-dark.svg","media":"(prefers-color-scheme: dark)"}],["$","link","2",{"rel":"icon","href":"/vislly/favicon-light.svg","media":"(prefers-color-scheme: light)"}],["$","$L14","3",{}]]}]}],null]}],null]}],"p":"$@15","v":null,"s":"$8"}},"u":"$@16","b":"m14MD-bXrlFNcTnRD9AWr"}
 e:null
 16:true
 8:300
