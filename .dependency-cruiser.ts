@@ -176,6 +176,23 @@ const config: IConfiguration = {
         dependencyTypes: ['npm-peer'],
       },
     },
+    {
+      name: 'next-routes-through-public-api',
+      comment:
+        'Next.js route files only re-export, and only through the public API of a page slice ' +
+        '(src/_pages/<slice>/index.ts) or the root layout of the App layer. Steiger only analyzes ' +
+        "src/, so it can't check app/.",
+      severity: 'error',
+      from: {
+        path: '^app/',
+      },
+      to: {
+        pathNot: [
+          '^src/_pages/[^/]+/index[.]ts$',
+          '^src/_app/layout/RootLayout[.]tsx$',
+        ],
+      },
+    },
   ],
   options: {
     doNotFollow: {
