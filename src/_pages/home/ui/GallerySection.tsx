@@ -4,7 +4,7 @@ import barcodeSymbologies from '@/../public/images/barcode-symbologies.webp';
 import brownianMotion from '@/../public/images/brownian-motion.webp';
 import pathfinding from '@/../public/images/pathfinding.webp';
 import theSoundOfSorting from '@/../public/images/the-sound-of-sorting.webp';
-import PrefetchOnHoverLink from '@/shared/ui/PrefetchOnHoverLink/PrefetchOnHoverLink.tsx';
+import { PrefetchOnHoverLink } from '@/shared/ui/PrefetchOnHoverLink';
 import styles from './gallery-section.module.css';
 
 function GallerySection(): JSX.Element {

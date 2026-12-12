@@ -1,8 +1,8 @@
 import { type ChangeEvent, type JSX, useEffect, useState } from 'react';
 import type { ReadonlyDeep } from 'type-fest';
-import type { Option } from '@/shared/model/option.ts';
-import Input from '@/shared/ui/Input/Input';
-import Select from '@/shared/ui/Select/Select';
+import type { Option } from '@/shared/model';
+import { Input } from '@/shared/ui/Input';
+import { Select } from '@/shared/ui/Select';
 import {
   BARCODE_TYPE_LABELS,
   BarcodeType,

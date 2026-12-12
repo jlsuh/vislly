@@ -1,7 +1,7 @@
 'use client';
 
 import { type JSX, use } from 'react';
-import IconButton from '@/shared/ui/IconButton/IconButton.tsx';
+import { IconButton } from '@/shared/ui/IconButton';
 import { Theme } from './../../config/theme.ts';
 import ThemeContext from './../../providers/ThemeContext.tsx';
 

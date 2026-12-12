@@ -9,9 +9,9 @@ import {
   useState,
 } from 'react';
 import type { ReadonlyDeep } from 'type-fest';
-import type { Option } from '@/shared/model/option.ts';
-import ButtonWithOptions from '@/shared/ui/ButtonWithOptions/ButtonWithOptions.tsx';
-import DownloadIcon from '@/shared/ui/DownloadIcon/DownloadIcon.tsx';
+import type { Option } from '@/shared/model';
+import { ButtonWithOptions } from '@/shared/ui/ButtonWithOptions';
+import { DownloadIcon } from '@/shared/ui/DownloadIcon';
 import { DEFAULT_FONT } from '../lib/font-rasterizer.ts';
 import {
   assertIsBarcodeSymbology,

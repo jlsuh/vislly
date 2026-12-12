@@ -2,16 +2,16 @@
 
 import { type ChangeEvent, type JSX, use } from 'react';
 import { capitalizeFirstLetter } from '@/shared/lib/string.ts';
-import Button from '@/shared/ui/Button/Button.tsx';
-import Checkbox from '@/shared/ui/Checkbox/Checkbox.tsx';
-import ClearPathIcon from '@/shared/ui/ClearPathIcon/ClearPathIcon.tsx';
-import DiceFiveIcon from '@/shared/ui/DiceFiveIcon/DiceFiveIcon.tsx';
-import Divider from '@/shared/ui/Divider/Divider.tsx';
-import PauseIcon from '@/shared/ui/PauseIcon/PauseIcon.tsx';
-import PlayIcon from '@/shared/ui/PlayIcon/PlayIcon.tsx';
-import ResetIcon from '@/shared/ui/ResetIcon/ResetIcon.tsx';
-import Select from '@/shared/ui/Select/Select.tsx';
-import TerrainIcon from '@/shared/ui/TerrainIcon/TerrainIcon.tsx';
+import { Button } from '@/shared/ui/Button';
+import { Checkbox } from '@/shared/ui/Checkbox';
+import { ClearPathIcon } from '@/shared/ui/ClearPathIcon';
+import { DiceFiveIcon } from '@/shared/ui/DiceFiveIcon';
+import { Divider } from '@/shared/ui/Divider';
+import { PauseIcon } from '@/shared/ui/PauseIcon';
+import { PlayIcon } from '@/shared/ui/PlayIcon';
+import { ResetIcon } from '@/shared/ui/ResetIcon';
+import { Select } from '@/shared/ui/Select';
+import { TerrainIcon } from '@/shared/ui/TerrainIcon';
 import {
   assertIsHeuristicsName,
   HeuristicsNames,

@@ -1,18 +1,18 @@
 'use client';
 
 import { type ChangeEvent, type JSX, useId } from 'react';
-import Button from '@/shared/ui/Button/Button.tsx';
-import Divider from '@/shared/ui/Divider/Divider.tsx';
-import InfoIcon from '@/shared/ui/InfoIcon/InfoIcon.tsx';
-import PauseIcon from '@/shared/ui/PauseIcon/PauseIcon.tsx';
-import RangeInput from '@/shared/ui/RangeInput/RangeInput.tsx';
-import ResetIcon from '@/shared/ui/ResetIcon/ResetIcon.tsx';
-import Select from '@/shared/ui/Select/Select.tsx';
-import ShuffleIcon from '@/shared/ui/ShuffleIcon/ShuffleIcon.tsx';
-import SortIcon from '@/shared/ui/SortIcon/SortIcon.tsx';
-import StepIcon from '@/shared/ui/StepIcon/StepIcon.tsx';
-import VolumeOffIcon from '@/shared/ui/VolumeOffIcon/VolumeOffIcon.tsx';
-import VolumeUpIcon from '@/shared/ui/VolumeUpIcon/VolumeUpIcon.tsx';
+import { Button } from '@/shared/ui/Button';
+import { Divider } from '@/shared/ui/Divider';
+import { InfoIcon } from '@/shared/ui/InfoIcon';
+import { PauseIcon } from '@/shared/ui/PauseIcon';
+import { RangeInput } from '@/shared/ui/RangeInput';
+import { ResetIcon } from '@/shared/ui/ResetIcon';
+import { Select } from '@/shared/ui/Select';
+import { ShuffleIcon } from '@/shared/ui/ShuffleIcon';
+import { SortIcon } from '@/shared/ui/SortIcon';
+import { StepIcon } from '@/shared/ui/StepIcon';
+import { VolumeOffIcon } from '@/shared/ui/VolumeOffIcon';
+import { VolumeUpIcon } from '@/shared/ui/VolumeUpIcon';
 import {
   assertIsDataPattern,
   DATA_PATTERNS,

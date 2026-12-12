@@ -1,6 +1,6 @@
 import type { InputHTMLAttributes } from 'react';
 import type { ReadonlyDeep } from 'type-fest';
-import type { Option } from '@/shared/model/option.ts';
+import type { Option } from '@/shared/model';
 
 const BarcodeSymbology = {
   Code128: 'code-128',
