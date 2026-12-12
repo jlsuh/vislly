@@ -29,7 +29,7 @@ function Checkbox({
         />
         <span className={styles.icon}></span>
       </span>
-      <span className={styles.label}>{label}</span>
+      <span>{label}</span>
     </label>
   );
 }

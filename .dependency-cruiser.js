@@ -297,7 +297,7 @@ module.exports = {
     },
     tsPreCompilationDeps: true,
     tsConfig: {
-      fileName: 'tsconfig.json',
+      fileName: 'tsconfig.base.json',
     },
     enhancedResolveOptions: {
       exportsFields: ['exports'],
