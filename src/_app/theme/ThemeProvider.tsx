@@ -17,9 +17,7 @@ const THEME_KEY = 'theme';
 function isThemeValue(themeValue: string | null): themeValue is Theme['value'] {
   return (
     themeValue !== null &&
-    THEME_VALUES.map(({ value }) => value).some(
-      (knownThemeValue) => knownThemeValue === themeValue,
-    )
+    THEME_VALUES.some(({ value }) => value === themeValue)
   );
 }
 
