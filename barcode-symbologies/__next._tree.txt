@@ -1,7 +1,7 @@
 :HL["/vislly/_next/static/chunks/3mx1ctivoodds.css","style"]
 :HL["/vislly/_next/static/chunks/457m5uw_33lnk.css","style"]
-:HL["/vislly/_next/static/chunks/3zmcvi71gexha.css","style"]
+:HL["/vislly/_next/static/chunks/26vyhwbumw_uo.css","style"]
 :HL["/vislly/_next/static/chunks/0v4gu8_977709.css","style"]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"barcode-symbologies","h":64,"c":"$Q2"}]]
-0:{"b":"PAAlcNmT6PA4ynp6td9Pa","t":{"t":{"s":"","h":16,"c":"$Q1"}}}
+0:{"b":"aypHOwiS18NXIQQBjCo48","t":{"t":{"s":"","h":16,"c":"$Q1"}}}
