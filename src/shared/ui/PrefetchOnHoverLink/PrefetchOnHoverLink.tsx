@@ -13,7 +13,9 @@ import styles from './prefetch-on-hover-link.module.css';
 
 type PrefetchOnHoverLinkProps = ComponentPropsWithoutRef<typeof Link>;
 
-function PrefetchOnHoverLink(props: PrefetchOnHoverLinkProps): JSX.Element {
+function PrefetchOnHoverLink(
+  props: Readonly<PrefetchOnHoverLinkProps>,
+): JSX.Element {
   const router = useRouter();
   const strHref = typeof props.href === 'string' ? props.href : props.href.href;
 

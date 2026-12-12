@@ -14,7 +14,7 @@ function Ean13BarcodeLoadingSkeleton({
   currentSymbology,
   canvasClassName,
   fontName,
-}: Ean13BarcodeLoadingSkeletonProps): JSX.Element {
+}: Readonly<Ean13BarcodeLoadingSkeletonProps>): JSX.Element {
   const { loadingDimensions, horizontalQuietZone, maxInputLength } =
     currentSymbology;
   const { width, height } = loadingDimensions;

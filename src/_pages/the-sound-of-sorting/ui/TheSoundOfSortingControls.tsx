@@ -86,7 +86,7 @@ function TheSoundOfSortingControls({
   setNewPivot,
   setNewSortingAlgorithm,
   toggleMute,
-}: TheSoundOfSortingControlsProps): JSX.Element {
+}: Readonly<TheSoundOfSortingControlsProps>): JSX.Element {
   const aboutDialogId = useId();
 
   const isSortingOrVerifying =

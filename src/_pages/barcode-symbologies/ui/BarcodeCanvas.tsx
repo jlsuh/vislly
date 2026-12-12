@@ -83,7 +83,7 @@ function BarcodeCanvas({
   inputText,
   selectedErrorCorrectionLevel,
   onProcessComplete,
-}: BarcodeCanvasProps): JSX.Element {
+}: Readonly<BarcodeCanvasProps>): JSX.Element {
   const { allowedPattern, maxInputLength, rightPaddingChar, type, wasmFile } =
     currentSymbology;
 

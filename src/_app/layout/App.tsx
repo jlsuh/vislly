@@ -3,7 +3,7 @@ import Footer from './Footer.tsx';
 import Header from './Header.tsx';
 import Main from './Main.tsx';
 
-function App({ children }: PropsWithChildren): JSX.Element {
+function App({ children }: Readonly<PropsWithChildren>): JSX.Element {
   return (
     <>
       <Header />

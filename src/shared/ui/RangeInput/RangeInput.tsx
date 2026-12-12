@@ -25,7 +25,7 @@ function RangeInput({
   value,
   valuePostfix = '',
   handleOnChangeInput,
-}: RangeInputProps): JSX.Element {
+}: Readonly<RangeInputProps>): JSX.Element {
   const id = useId();
   const wrapperClass = `${styles.rangeWrapper} ${styles[size]}`;
 

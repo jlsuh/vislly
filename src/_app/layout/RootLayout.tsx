@@ -22,7 +22,7 @@ const metadata: Metadata = {
   },
 };
 
-function RootLayout({ children }: PropsWithChildren): JSX.Element {
+function RootLayout({ children }: Readonly<PropsWithChildren>): JSX.Element {
   return (
     <html lang="en">
       <body>

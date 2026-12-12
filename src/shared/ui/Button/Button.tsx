@@ -15,7 +15,7 @@ function Button({
   label,
   variant = 'primary',
   ...props
-}: ButtonProps): JSX.Element {
+}: Readonly<ButtonProps>): JSX.Element {
   return (
     <button
       className={`${styles.button} ${styles[variant]} ${fullWidth ? styles.fullWidth : ''}`}

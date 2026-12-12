@@ -28,7 +28,7 @@ function IconButton({
   onChangeIconButton,
   sxInput = '',
   sxLabel = '',
-}: IconButtonProps): JSX.Element {
+}: Readonly<IconButtonProps>): JSX.Element {
   return (
     <>
       {isCheckboxControlled ? (

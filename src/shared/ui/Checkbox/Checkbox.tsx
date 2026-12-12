@@ -13,7 +13,7 @@ function Checkbox({
   disabled,
   handleOnChangeCheckbox,
   label,
-}: CheckboxProps): JSX.Element {
+}: Readonly<CheckboxProps>): JSX.Element {
   const checkboxId = useId();
   return (
     <label className={styles.container} htmlFor={checkboxId}>

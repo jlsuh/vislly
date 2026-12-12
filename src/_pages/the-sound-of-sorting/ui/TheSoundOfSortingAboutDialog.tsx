@@ -11,7 +11,7 @@ type TheSoundOfSortingAboutDialogProps = {
 
 function TheSoundOfSortingAboutDialog({
   id,
-}: TheSoundOfSortingAboutDialogProps): JSX.Element {
+}: Readonly<TheSoundOfSortingAboutDialogProps>): JSX.Element {
   return (
     <Dialog
       id={id}

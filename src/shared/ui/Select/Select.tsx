@@ -21,7 +21,7 @@ function Select({
   size = 'md',
   value,
   handleOnSelectChange,
-}: SelectProps): JSX.Element {
+}: Readonly<SelectProps>): JSX.Element {
   const selectId = useId();
   const containerClass = `${styles.selectContainer} ${styles[size]}`;
 

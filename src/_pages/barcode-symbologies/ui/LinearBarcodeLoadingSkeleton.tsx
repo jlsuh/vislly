@@ -13,7 +13,7 @@ function LinearBarcodeLoadingSkeleton({
   currentSymbology,
   canvasClassName,
   fontName,
-}: LinearBarcodeLoadingSkeletonProps): JSX.Element {
+}: Readonly<LinearBarcodeLoadingSkeletonProps>): JSX.Element {
   const {
     loadingDimensions,
     horizontalQuietZone,

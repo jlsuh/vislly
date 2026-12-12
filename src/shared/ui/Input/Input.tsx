@@ -40,7 +40,7 @@ function Input({
   size = 'md',
   type = 'text',
   value,
-}: InputProps): JSX.Element {
+}: Readonly<InputProps>): JSX.Element {
   const inputId = useId();
   const wrapperClass = `${styles.inputWrapper} ${styles[size]} ${isError ? styles.error : ''}`;
 

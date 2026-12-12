@@ -10,7 +10,7 @@ import {
 import styles from './cell.module.css';
 import PathfindingContext from './PathfindingContext.tsx';
 
-function Cell({ gridCell }: { gridCell: Vertex }): JSX.Element {
+function Cell({ gridCell }: Readonly<{ gridCell: Vertex }>): JSX.Element {
   const { row: cellRow, col: cellCol } = gridCell;
 
   const {

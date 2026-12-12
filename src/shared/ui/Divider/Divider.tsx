@@ -5,7 +5,9 @@ type DividerProps = {
   paddingVertical?: 'sm' | 'md' | 'big';
 };
 
-function Divider({ paddingVertical = 'big' }: DividerProps): JSX.Element {
+function Divider({
+  paddingVertical = 'big',
+}: Readonly<DividerProps>): JSX.Element {
   return <div className={`${styles.divider} ${styles[paddingVertical]}`} />;
 }
 

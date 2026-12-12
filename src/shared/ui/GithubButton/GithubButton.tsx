@@ -7,7 +7,9 @@ type GithubIconButtonProps = {
   href: string;
 };
 
-function GithubIconButton({ href }: GithubIconButtonProps): JSX.Element {
+function GithubIconButton({
+  href,
+}: Readonly<GithubIconButtonProps>): JSX.Element {
   return (
     <Link
       href={href}

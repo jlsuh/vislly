@@ -35,7 +35,7 @@ function generateModules() {
 
 function QrCodeLoadingSkeleton({
   currentSymbology,
-}: QrCodeLoadingSkeletonProps): JSX.Element {
+}: Readonly<QrCodeLoadingSkeletonProps>): JSX.Element {
   const { loadingDimensions } = currentSymbology;
   const { width } = loadingDimensions;
   const loadingVariables: CssCustomProperty = {

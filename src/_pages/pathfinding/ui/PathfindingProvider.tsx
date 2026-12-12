@@ -172,7 +172,9 @@ const VISITED: string = new Rgba(
   0.6,
 ).toStyle();
 
-function PathfindingProvider({ children }: PropsWithChildren): JSX.Element {
+function PathfindingProvider({
+  children,
+}: Readonly<PropsWithChildren>): JSX.Element {
   const [cols, setCols] = useState(0);
   const [grid, setGrid] = useState<Vertex[][]>([]);
   const [isAnimationRunning, setIsAnimationRunning] = useState(false);

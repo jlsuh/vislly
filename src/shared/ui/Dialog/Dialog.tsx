@@ -8,7 +8,12 @@ type DialogProps = {
   id: string;
 };
 
-function Dialog({ children, footer, header, id }: DialogProps): JSX.Element {
+function Dialog({
+  children,
+  footer,
+  header,
+  id,
+}: Readonly<DialogProps>): JSX.Element {
   const handleOnClickBackdrop = (e: MouseEvent<HTMLDialogElement>) => {
     const dialog = e.currentTarget;
     const { top, height, left, width } = dialog.getBoundingClientRect();

@@ -93,7 +93,7 @@ function BarcodeControls({
   handleOnChangeBarcodeType,
   handleOnChangeDpr,
   handleOnChangeErrorCorrectionLevel,
-}: BarcodeSymbologiesControlsProps): JSX.Element {
+}: Readonly<BarcodeSymbologiesControlsProps>): JSX.Element {
   const { allowedPattern, inputMode, inputType, type, value } =
     currentSymbology;
   const isCalculatingCapacity = totalCapacity === Number.POSITIVE_INFINITY;

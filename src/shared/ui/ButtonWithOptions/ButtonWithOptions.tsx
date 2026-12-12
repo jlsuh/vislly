@@ -27,7 +27,7 @@ function ButtonWithOptions({
   theme = 'adaptive',
   handleOnChangeOption,
   handleOnClickButton,
-}: ButtonWithOptionsProps): JSX.Element {
+}: Readonly<ButtonWithOptionsProps>): JSX.Element {
   const onChange = (e: ChangeEvent<HTMLSelectElement>) => {
     const option = options.find((opt) => opt.value === e.target.value);
     if (!option) {

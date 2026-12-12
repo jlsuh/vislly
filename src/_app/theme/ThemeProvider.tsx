@@ -48,7 +48,7 @@ const applyTheme = (newThemeValue: string): void => {
   window.dispatchEvent(new Event(STORAGE));
 };
 
-function ThemeProvider({ children }: PropsWithChildren): JSX.Element {
+function ThemeProvider({ children }: Readonly<PropsWithChildren>): JSX.Element {
   const { prefersDarkColorScheme } = useSystemAppearance();
 
   const currentThemeValue = useSyncExternalStore(

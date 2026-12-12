@@ -16,7 +16,7 @@ function TheSoundOfSortingStats({
   algorithm,
   delay,
   stats,
-}: TheSoundOfSortingStatsProps): JSX.Element {
+}: Readonly<TheSoundOfSortingStatsProps>): JSX.Element {
   const algorithmLabel = SORTING_ALGORITHMS[algorithm].label;
 
   return (
