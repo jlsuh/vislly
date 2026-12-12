@@ -30,17 +30,8 @@ class MsdRadixSortStrategy extends RadixSortStrategy {
     }
     const base = RadixSortStrategy.RADIX ** (numberOfPasses - 1 - depth);
     const count = yield* this.count(array, lo, hi, base, pending);
-    const { bkt, boundaryIndices } = this.calculateBoundaries(count, lo, hi);
-    yield* this.redistribute(
-      array,
-      lo,
-      hi,
-      base,
-      count,
-      bkt,
-      boundaryIndices,
-      pending,
-    );
+    const boundaries = this.calculateBoundaries(count, lo, hi);
+    yield* this.redistribute(array, lo, hi, base, count, boundaries, pending);
     let nextLo = lo;
     for (let i = 0; i < RadixSortStrategy.RADIX; i += 1) {
       const bucketSize = count[i];
@@ -98,9 +89,9 @@ class MsdRadixSortStrategy extends RadixSortStrategy {
       bkt[i] = sum;
     }
     const boundaryIndices: number[] = [];
-    for (let i = 0; i < bkt.length; i += 1) {
-      if (bkt[i] === 0) continue;
-      const boundaryIndex = lo + bkt[i] - 1;
+    for (const bucketEnd of bkt) {
+      if (bucketEnd === 0) continue;
+      const boundaryIndex = lo + bucketEnd - 1;
       if (boundaryIndex >= lo && boundaryIndex < hi) {
         boundaryIndices.push(boundaryIndex);
       }
@@ -114,8 +105,7 @@ class MsdRadixSortStrategy extends RadixSortStrategy {
     hi: number,
     base: number,
     count: number[],
-    bkt: number[],
-    boundaryIndices: number[],
+    { bkt, boundaryIndices }: { bkt: number[]; boundaryIndices: number[] },
     pending: { accessCount: number },
   ): Generator<SortingStrategyYield, void, unknown> {
     for (let i = 0; i < hi - lo; ) {
