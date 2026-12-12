@@ -1,7 +1,7 @@
 ARCH := $(shell uname -m)
 CC := clang
 C_STD := -std=c23
-CFLAGS := $(C_STD) -O3 -Wall -Wextra -Wpedantic -Wconversion
+CFLAGS := $(C_STD) -O3 -Wall -Wextra -Wpedantic -Wconversion -fno-common
 WASMFLAGS := --target=wasm32 -flto -nostdlib -mbulk-memory -Wl,--no-entry -Wl,--lto-O3
 WASM_OUT_DIR := ../public/wasm
 TO_WASM_SCRIPT := ./to_wasm.sh
