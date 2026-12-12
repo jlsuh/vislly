@@ -89,6 +89,7 @@
   text-overflow: ellipsis;
   width: 100%;
   &:disabled {
+    color: color-mix(in srgb, var(--color-on-surface) 38%, transparent);
     cursor: not-allowed;
   }
   &:focus {
@@ -105,9 +106,21 @@
   position: relative;
   width: 100%;
   &:has(.input:disabled) {
-    color: var(--color-on-surface-variant);
+    & .label {
+      color: color-mix(in srgb, var(--color-on-surface) 38%, transparent);
+    }
+    & .fieldset {
+      border-color: color-mix(
+        in srgb,
+        var(--color-on-surface) 12%,
+        transparent
+      );
+    }
+    & ~ .footer .characterCount {
+      color: color-mix(in srgb, var(--color-on-surface) 38%, transparent);
+    }
   }
-  &.error {
+  &.error:not(:has(.input:disabled)) {
     & .label {
       color: var(--color-error);
     }
@@ -117,11 +130,6 @@
     & ~ .footer .characterCount {
       color: var(--color-error);
     }
-  }
-  &:has(.input:disabled) .fieldset {
-    border-color: var(--color-surface-variant);
-  }
-  &.error {
     & .input:focus ~ .fieldset {
       border-color: var(--color-error);
       border-width: var(--space-0-5);
