@@ -19,7 +19,7 @@ function rasterizeFromContext(
   const widths = new Uint8Array(CHAR_COUNT);
   const glyphs = new Uint8Array(CHAR_COUNT * FONT_SIZE * FONT_SIZE);
   for (let i = 0; i < CHAR_COUNT; i++) {
-    const char = String.fromCharCode(i + 32);
+    const char = String.fromCodePoint(i + 32);
     widths[i] = Math.ceil(ctx.measureText(char).width) + 2;
     ctx.clearRect(0, 0, FONT_SIZE, FONT_SIZE);
     ctx.fillText(char, 2, Math.floor(FONT_SIZE / 2));

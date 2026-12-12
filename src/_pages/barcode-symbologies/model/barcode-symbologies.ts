@@ -42,7 +42,7 @@ const BARCODE_TYPE_LABELS: Record<BarcodeType, string> = {
   [BarcodeType.Linear]: 'Linear Barcodes',
 } as const;
 
-const CODE128_PATTERN = '[\\x00-\\x7F]*';
+const CODE128_PATTERN = String.raw`[\x00-\x7F]*`;
 const NUMERIC_PATTERN = '[0-9]*';
 const QR_PATTERN = '.*';
 
