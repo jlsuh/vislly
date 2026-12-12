@@ -51,6 +51,13 @@ const MATRIX_2D_REQUIRED_FUNCTIONS: ReadonlyDeep<
 const graphicsLibCache = new Map<string, Promise<WebAssembly.Module>>();
 const barcodesCache = new Map<string, Promise<unknown>>();
 
+function hasProperty<K extends PropertyKey>(
+  value: object,
+  key: K,
+): value is Record<K, unknown> {
+  return key in value;
+}
+
 function isMatrix2DBarcodeWasm(value: unknown): value is Matrix2DBarcodeWasm {
   return (
     typeof value === 'object' &&
@@ -65,25 +72,26 @@ function assertIsBarcodeWasm<T extends BarcodeType>(
   barcodeType: T,
 ): asserts value is BarcodeWasmMap[T] {
   if (typeof value !== 'object' || value === null) {
-    throw new Error('WASM exports is not an object');
+    throw new TypeError('WASM exports is not an object');
   }
-  const exports = value as Record<string, unknown>;
   for (const fnName of BASE_REQUIRED_FUNCTIONS) {
-    if (typeof exports[fnName] !== 'function') {
-      throw new Error(`Missing required export function "${fnName}"`);
+    if (!(hasProperty(value, fnName) && typeof value[fnName] === 'function')) {
+      throw new TypeError(`Missing required export function "${fnName}"`);
     }
   }
   if (barcodeType === BarcodeType.Matrix2D) {
     for (const fnName of MATRIX_2D_REQUIRED_FUNCTIONS) {
-      if (typeof exports[fnName] !== 'function') {
-        throw new Error(
+      if (
+        !(hasProperty(value, fnName) && typeof value[fnName] === 'function')
+      ) {
+        throw new TypeError(
           `Missing required Matrix2D export function "${fnName}"`,
         );
       }
     }
   }
-  if (!('memory' in exports && exports.memory instanceof WebAssembly.Memory)) {
-    throw new Error('Missing exported memory');
+  if (!('memory' in value && value.memory instanceof WebAssembly.Memory)) {
+    throw new TypeError('Missing exported memory');
   }
 }
 
