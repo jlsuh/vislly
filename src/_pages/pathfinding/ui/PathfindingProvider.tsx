@@ -286,7 +286,7 @@ function PathfindingProvider({
     if (!done) {
       try {
         setButtonBackground(lastVisited.row, lastVisited.col, VISITED);
-      } catch (_) {
+      } catch {
         console.info('Skipping setting background for', lastVisited);
         stopPathfind();
         window.clearInterval(intervalId);
