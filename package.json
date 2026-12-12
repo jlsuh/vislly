@@ -1,6 +1,7 @@
 {
   "name": "vislly",
   "version": "0.0.0",
+  "type": "module",
   "private": true,
   "scripts": {
     "biome:check": "biome check .",

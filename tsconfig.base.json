@@ -29,6 +29,7 @@
   "exclude": ["node_modules"],
   "include": [
     "./src/_app/ambient/global.d.ts",
+    ".dependency-cruiser.ts",
     ".next/dev/types/**/*.ts",
     ".next/types/**/*.ts",
     "**/*.mts",

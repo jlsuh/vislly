@@ -1,5 +1,6 @@
-/** @type {import('dependency-cruiser').IConfiguration} */
-module.exports = {
+import type { IConfiguration } from 'dependency-cruiser';
+
+const config: IConfiguration = {
   forbidden: [
     {
       name: 'no-circular',
@@ -109,7 +110,7 @@ module.exports = {
       name: 'no-duplicate-dep-types',
       comment:
         "Likely this module depends on an external ('npm') package that occurs more than once " +
-        'in your package.json i.e. bot as a devDependencies and in dependencies. This will cause ' +
+        'in your package.json i.e. both as a devDependencies and in dependencies. This will cause ' +
         'maintenance problems later on.',
       severity: 'warn',
       from: {},
@@ -121,7 +122,7 @@ module.exports = {
     {
       name: 'not-to-spec',
       comment:
-        'This module depends on a spec (test) file. The sole responsibility of a spec file is to test code. ' +
+        'This module depends on a spec (test) file. The responsibility of a spec file is to test code. ' +
         "If there's something in a spec that's of use to other modules, it doesn't have that single " +
         'responsibility anymore. Factor it out into (e.g.) a separate utility/ helper or a mock.',
       severity: 'error',
@@ -140,7 +141,7 @@ module.exports = {
         'section of your package.json. If this module is development only - add it to the ' +
         'from.pathNot re of the not-to-dev-dep rule in the dependency-cruiser configuration',
       from: {
-        path: '^(src)',
+        path: '^(app|src)',
         pathNot: '[.](?:spec|test)[.](?:js|mjs|cjs|jsx|ts|mts|cts|tsx)$',
       },
       to: {
@@ -155,7 +156,7 @@ module.exports = {
       comment:
         'This module depends on an npm package that is declared as an optional dependency ' +
         "in your package.json. As this makes sense in limited situations only, it's flagged here. " +
-        "If you're using an optional dependency here by design - add an exception to your" +
+        'If you use an optional dependency here by design - add an exception to your' +
         'dependency-cruiser configuration.',
       from: {},
       to: {
@@ -180,6 +181,7 @@ module.exports = {
     doNotFollow: {
       path: ['node_modules'],
     },
+    detectProcessBuiltinModuleCalls: true,
     tsPreCompilationDeps: true,
     tsConfig: {
       fileName: 'tsconfig.base.json',
@@ -187,7 +189,8 @@ module.exports = {
     enhancedResolveOptions: {
       exportsFields: ['exports'],
       conditionNames: ['import', 'require', 'node', 'default', 'types'],
-      mainFields: ['main', 'types', 'typings'],
+      extensions: ['.ts', '.tsx', '.d.ts'],
+      mainFields: ['module', 'main', 'types', 'typings'],
     },
     skipAnalysisNotInRules: true,
     reporterOptions: {
@@ -204,3 +207,5 @@ module.exports = {
     },
   },
 };
+
+export default config;
